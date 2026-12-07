@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../data/mock_data.dart';
+import '../../models/schedule_item.dart';
 import '../../theme/app_theme.dart';
 
 class WeeklyRecapScreen extends StatefulWidget {
@@ -9,34 +11,89 @@ class WeeklyRecapScreen extends StatefulWidget {
 }
 
 class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
-  int _selectedWeekIndex = 0; // 0: Minggu Ini, 1: Minggu Lalu
+  final MockData _mockData = MockData();
+  int _selectedWeekIndex = 0; // 0: Minggu Ini (Live), 1: Minggu Lalu
 
-  final List<Map<String, dynamic>> _weekData = [
-    {
-      'period': '12 – 18 Oktober 2026 (Minggu Ini)',
-      'taskOnTime': 85,
-      'studyHours': 6.0,
-      'targetHours': 10.0,
-      'timerSessions': 4,
-      'orgAttendance': '1 / 1 Kegiatan',
-      'dailyHours': [1.5, 2.0, 1.0, 1.5, 0.0, 0.0, 0.0], // Sen - Min
-    },
-    {
-      'period': '5 – 11 Oktober 2026 (Minggu Lalu)',
-      'taskOnTime': 90,
-      'studyHours': 9.5,
-      'targetHours': 10.0,
-      'timerSessions': 7,
-      'orgAttendance': '2 / 2 Kegiatan',
-      'dailyHours': [2.0, 1.5, 2.0, 1.0, 1.5, 1.5, 0.0],
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _mockData.addListener(_onDataChanged);
+  }
+
+  @override
+  void dispose() {
+    _mockData.removeListener(_onDataChanged);
+    super.dispose();
+  }
+
+  void _onDataChanged() {
+    if (mounted) setState(() {});
+  }
+
+  String _formatPeriod(DateTime monday, String suffix) {
+    const months = [
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
+    ];
+    final sunday = monday.add(const Duration(days: 6));
+    if (monday.month == sunday.month) {
+      return '${monday.day} – ${sunday.day} ${months[monday.month - 1]} ${monday.year} ($suffix)';
+    }
+    return '${monday.day} ${months[monday.month - 1]} – ${sunday.day} ${months[sunday.month - 1]} ${sunday.year} ($suffix)';
+  }
 
   @override
   Widget build(BuildContext context) {
-    final current = _weekData[_selectedWeekIndex];
-    final days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-    final dailyHours = current['dailyHours'] as List<double>;
+    final thisMonday = _mockData.currentWeekMonday;
+    final lastMonday = thisMonday.subtract(const Duration(days: 7));
+    final orgCount = _mockData.schedules
+        .where((s) => s.type == ScheduleType.organisasi)
+        .length;
+
+    final bool isCurrentWeek = _selectedWeekIndex == 0;
+    final String period = isCurrentWeek
+        ? _formatPeriod(thisMonday, 'Minggu Ini')
+        : _formatPeriod(lastMonday, 'Minggu Lalu');
+
+    final int taskPercent =
+        isCurrentWeek ? _mockData.taskCompletionPercent : 90;
+    final String taskSub = isCurrentWeek
+        ? '${_mockData.completedTasksCount} dari ${_mockData.totalTasksCount} tugas selesai'
+        : '9 dari 10 tugas selesai';
+
+    final double studyHours =
+        isCurrentWeek ? _mockData.weeklyStudyHours : 9.5;
+    final double targetHours =
+        isCurrentWeek ? _mockData.weeklyTargetHours : 10.0;
+    final int studyPercent = targetHours > 0
+        ? ((studyHours / targetHours) * 100).round()
+        : 0;
+
+    final int timerSessions =
+        isCurrentWeek ? _mockData.currentWeekSessions.length : 7;
+    final String orgAttendance = isCurrentWeek
+        ? '$orgCount / $orgCount Kegiatan'
+        : '2 / 2 Kegiatan';
+
+    final List<double> dailyHours = isCurrentWeek
+        ? _mockData.weeklyDailyStudyHours
+        : const [2.0, 1.5, 2.0, 1.0, 1.5, 1.5, 0.0];
+
+    final days = const ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    final maxH = dailyHours.fold<double>(
+      2.5,
+      (prev, el) => el > prev ? el : prev,
+    );
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -68,7 +125,9 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                          color: _selectedWeekIndex == 0 ? AppTheme.primaryLight : Colors.transparent,
+                          color: _selectedWeekIndex == 0
+                              ? AppTheme.primaryLight
+                              : Colors.transparent,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         alignment: Alignment.center,
@@ -77,7 +136,9 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: _selectedWeekIndex == 0 ? AppTheme.primary : AppTheme.textSecondary,
+                            color: _selectedWeekIndex == 0
+                                ? AppTheme.primary
+                                : AppTheme.textSecondary,
                           ),
                         ),
                       ),
@@ -91,7 +152,9 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                          color: _selectedWeekIndex == 1 ? AppTheme.primaryLight : Colors.transparent,
+                          color: _selectedWeekIndex == 1
+                              ? AppTheme.primaryLight
+                              : Colors.transparent,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         alignment: Alignment.center,
@@ -100,7 +163,9 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: _selectedWeekIndex == 1 ? AppTheme.primary : AppTheme.textSecondary,
+                            color: _selectedWeekIndex == 1
+                                ? AppTheme.primary
+                                : AppTheme.textSecondary,
                           ),
                         ),
                       ),
@@ -111,11 +176,56 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              current['period'] as String,
+              period,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textMuted),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textMuted,
+              ),
             ),
             const SizedBox(height: 20),
+
+            // Perbandingan Utama: Persentase Tugas Selesai vs Total Jam Belajar
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppTheme.cardBorder),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Perbandingan Tugas Selesai vs Jam Belajar',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _buildComparisonBar(
+                    label: 'Persentase Tugas Selesai',
+                    rightValue: '$taskPercent%',
+                    progress: (taskPercent / 100.0).clamp(0.0, 1.0),
+                    color: AppTheme.success,
+                  ),
+                  const SizedBox(height: 12),
+                  _buildComparisonBar(
+                    label: 'Capaian Jam Belajar',
+                    rightValue:
+                        '${studyHours.toStringAsFixed(1)} / ${targetHours.toStringAsFixed(0)} Jam ($studyPercent%)',
+                    progress: targetHours > 0
+                        ? (studyHours / targetHours).clamp(0.0, 1.0)
+                        : 0.0,
+                    color: AppTheme.primary,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
 
             // Grid 4 Metrik Produktivitas PRD FR-21
             Row(
@@ -124,9 +234,9 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
                   child: _buildMetricCard(
                     icon: Icons.check_circle_outline,
                     iconColor: AppTheme.success,
-                    title: 'Tugas Tepat Waktu',
-                    value: '${current['taskOnTime']}%',
-                    sub: 'Target: >80%',
+                    title: 'Tugas Selesai',
+                    value: '$taskPercent%',
+                    sub: taskSub,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -135,8 +245,9 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
                     icon: Icons.timer_outlined,
                     iconColor: AppTheme.primary,
                     title: 'Jam Belajar',
-                    value: '${current['studyHours']} / ${current['targetHours']} Jam',
-                    sub: '${((current['studyHours'] / current['targetHours']) * 100).toInt()}% Target',
+                    value:
+                        '${studyHours.toStringAsFixed(1)} / ${targetHours.toStringAsFixed(0)} Jam',
+                    sub: '$studyPercent% Target',
                   ),
                 ),
               ],
@@ -149,7 +260,7 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
                     icon: Icons.repeat_rounded,
                     iconColor: const Color(0xFF8B5CF6),
                     title: 'Konsistensi Timer',
-                    value: '${current['timerSessions']} Sesi',
+                    value: '$timerSessions Sesi',
                     sub: 'Sesi fokus tuntas',
                   ),
                 ),
@@ -159,8 +270,8 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
                     icon: Icons.groups_outlined,
                     iconColor: const Color(0xFFF59E0B),
                     title: 'Kegiatan Kampus',
-                    value: current['orgAttendance'] as String,
-                    sub: 'Hadir sesuai jadwal',
+                    value: orgAttendance,
+                    sub: 'Terjadwal aktif',
                   ),
                 ),
               ],
@@ -194,29 +305,38 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: List.generate(7, (idx) {
                         final h = dailyHours[idx];
-                        final maxH = 2.5;
                         final ratio = (h / maxH).clamp(0.05, 1.0);
 
                         return Column(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             Text(
-                              h > 0 ? '$h' : '',
-                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.primary),
+                              h > 0 ? h.toStringAsFixed(1) : '',
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.primary,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             Container(
                               width: 24,
                               height: 90 * ratio,
                               decoration: BoxDecoration(
-                                color: h > 0 ? AppTheme.primary : AppTheme.cardBorder,
+                                color: h > 0
+                                    ? AppTheme.primary
+                                    : AppTheme.cardBorder,
                                 borderRadius: BorderRadius.circular(6),
                               ),
                             ),
                             const SizedBox(height: 8),
                             Text(
                               days[idx],
-                              style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary, fontWeight: FontWeight.w500),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppTheme.textSecondary,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ],
                         );
@@ -229,6 +349,50 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildComparisonBar({
+    required String label,
+    required String rightValue,
+    required double progress,
+    required Color color,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+            Text(
+              rightValue,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 8,
+            backgroundColor: AppTheme.cardBorder,
+            valueColor: AlwaysStoppedAnimation<Color>(color),
+          ),
+        ),
+      ],
     );
   }
 
@@ -258,11 +422,31 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
             child: Icon(icon, color: iconColor, size: 20),
           ),
           const SizedBox(height: 12),
-          Text(title, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted, fontWeight: FontWeight.w600)),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppTheme.textMuted,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.textPrimary,
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(sub, style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+          Text(
+            sub,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppTheme.textSecondary,
+            ),
+          ),
         ],
       ),
     );

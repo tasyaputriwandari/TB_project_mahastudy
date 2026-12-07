@@ -70,7 +70,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     // Check credentials against registered accounts
     setState(() => _isLoading = true);
-    Future.delayed(const Duration(milliseconds: 500), () {
+    Future.delayed(const Duration(milliseconds: 500), () async {
       if (!mounted) return;
       setState(() => _isLoading = false);
 
@@ -97,8 +97,9 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
 
-      // Successfully authenticated
-      MockData().currentUser = account.user;
+      // Successfully authenticated & save login session
+      await MockData().loginUser(account.user);
+      if (!mounted) return;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const MainNavigationScreen()),

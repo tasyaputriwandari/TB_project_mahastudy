@@ -1,0 +1,346 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
+
+import '../data/mock_data.dart';
+import '../models/notification_item.dart';
+import '../models/schedule_item.dart';
+import '../models/study_plan_item.dart';
+import '../models/task_item.dart';
+
+class NotificationService {
+  static final NotificationService _instance = NotificationService._internal();
+  factory NotificationService() => _instance;
+  NotificationService._internal();
+
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
+
+  bool _isInitialized = false;
+  bool enableClassReminders = true; // FR-16
+  bool enableTaskReminders = true; // FR-17
+  bool enableStudyAlarms = true; // FR-18
+
+  static const AndroidNotificationDetails _classChannel =
+      AndroidNotificationDetails(
+    'mahastudy_class_channel',
+    'Pengingat Kuliah H-1',
+    channelDescription: 'Notifikasi pengingat H-1 jadwal kuliah dan ujian',
+    importance: Importance.high,
+    priority: Priority.high,
+  );
+
+  static const AndroidNotificationDetails _taskChannel =
+      AndroidNotificationDetails(
+    'mahastudy_task_channel',
+    'Pengingat Deadline Tugas',
+    channelDescription: 'Notifikasi pengingat batas waktu pengumpulan tugas',
+    importance: Importance.high,
+    priority: Priority.high,
+  );
+
+  static const AndroidNotificationDetails _studyChannel =
+      AndroidNotificationDetails(
+    'mahastudy_study_channel',
+    'Alarm Sesi Belajar',
+    channelDescription: 'Alarm jadwal rencana belajar dan selesai timer fokus',
+    importance: Importance.max,
+    priority: Priority.high,
+  );
+
+  Future<void> init() async {
+    if (_isInitialized) return;
+    try {
+      tz_data.initializeTimeZones();
+      try {
+        tz.setLocalLocation(tz.getLocation('Asia/Jakarta'));
+      } catch (_) {
+        // Gunakan tz.local default jika timezone tidak ditemukan
+      }
+
+      const initSettings = InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(),
+        macOS: DarwinInitializationSettings(),
+        linux: LinuxInitializationSettings(
+          defaultActionName: 'Buka Mahastudy',
+        ),
+        windows: WindowsInitializationSettings(
+          appName: 'Mahastudy',
+          appUserModelId: 'com.example.mahastudy',
+          guid: 'a863ec22-6f88-428c-a853-fb98beabb45a',
+        ),
+      );
+
+      await _plugin.initialize(settings: initSettings);
+
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        final androidImpl = _plugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+        await androidImpl?.requestNotificationsPermission();
+      }
+
+      _isInitialized = true;
+    } catch (e) {
+      debugPrint('NotificationService init skipped/error: $e');
+    }
+  }
+
+  int _generateId(String seed) => seed.hashCode.abs() % 100000;
+
+  // ================= FR-16: PENGINGAT H-1 KULIAH =================
+  Future<void> scheduleClassReminderHMinus1(ScheduleItem schedule) async {
+    if (!enableClassReminders) return;
+    await init();
+
+    final targetDate = _nextClassDateTime(schedule).subtract(
+      const Duration(days: 1),
+    );
+    final title = 'Pengingat H-1 Kuliah: ${schedule.title}';
+    final body =
+        'Besok (${schedule.day}, ${schedule.time}) kuliah di ${schedule.room}. Siapkan materimu!';
+
+    await _scheduleOrFallbackShow(
+      id: _generateId('class_${schedule.id}'),
+      title: title,
+      body: body,
+      scheduledAt: targetDate,
+      androidDetails: _classChannel,
+      payload: 'schedule:${schedule.id}',
+    );
+  }
+
+  // ================= FR-17: PENGINGAT DEADLINE TUGAS =================
+  Future<void> scheduleTaskDeadlineReminder(TaskItem task) async {
+    if (!enableTaskReminders) return;
+    await init();
+
+    final now = DateTime.now();
+    // Pengingat H-1 sebelum deadline (atau 1 jam sebelum deadline jika < 24 jam)
+    DateTime reminderTime = task.deadline.subtract(const Duration(days: 1));
+    if (reminderTime.isBefore(now)) {
+      reminderTime = task.deadline.subtract(const Duration(hours: 1));
+    }
+
+    final title = 'Pengingat Deadline Tugas: ${task.courseName}';
+    final body =
+        '"${task.title}" mendekati batas pengumpulan (${task.deadlineText}).';
+
+    await _scheduleOrFallbackShow(
+      id: _generateId('task_${task.id}'),
+      title: title,
+      body: body,
+      scheduledAt: reminderTime,
+      androidDetails: _taskChannel,
+      payload: 'task:${task.id}',
+    );
+  }
+
+  // ================= FR-18: ALARM SESI BELAJAR =================
+  Future<void> scheduleStudyPlanAlarm(
+    StudyPlanItem plan, {
+    DateTime? scheduledAt,
+  }) async {
+    if (!enableStudyAlarms) return;
+    await init();
+
+    final title = 'Alarm Sesi Belajar: ${plan.courseName}';
+    final body =
+        'Waktunya fokus belajar "${plan.topic}" (${plan.durationMinutes} menit).';
+
+    if (scheduledAt != null && scheduledAt.isAfter(DateTime.now())) {
+      await _scheduleOrFallbackShow(
+        id: _generateId('study_${plan.id}'),
+        title: title,
+        body: body,
+        scheduledAt: scheduledAt,
+        androidDetails: _studyChannel,
+        payload: 'study:${plan.id}',
+      );
+    } else {
+      await showInstantNotification(
+        id: _generateId('study_created_${plan.id}'),
+        title: 'Pengingat Belajar Terjadwal: ${plan.courseName}',
+        body: '${plan.topic} dijadwalkan pada ${plan.scheduledTime}.',
+        category: NotificationCategory.belajar,
+        androidDetails: _studyChannel,
+      );
+    }
+  }
+
+  Future<void> showTimerFinishedAlarm({
+    required String courseName,
+    required String topic,
+    required int minutes,
+  }) async {
+    if (!enableStudyAlarms) return;
+    await showInstantNotification(
+      id: _generateId('timer_${DateTime.now().millisecondsSinceEpoch}'),
+      title: 'Sesi Fokus Selesai! ($minutes Menit)',
+      body:
+          'Target belajar "$topic" untuk $courseName telah tuntas dan tersimpan.',
+      category: NotificationCategory.belajar,
+      androidDetails: _studyChannel,
+    );
+  }
+
+  /// Menampilkan notifikasi langsung ke status bar HP sekaligus mencatat ke Pusat Notifikasi.
+  Future<void> showInstantNotification({
+    required int id,
+    required String title,
+    required String body,
+    required NotificationCategory category,
+    AndroidNotificationDetails? androidDetails,
+  }) async {
+    await init();
+    MockData().addInAppNotification(
+      NotificationItem(
+        id: 'notif_${DateTime.now().millisecondsSinceEpoch}_$id',
+        title: title,
+        message: body,
+        timestamp: DateTime.now(),
+        category: category,
+        isRead: false,
+      ),
+    );
+
+    try {
+      await _plugin.show(
+        id: id,
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
+          android: androidDetails ?? _studyChannel,
+          iOS: const DarwinNotificationDetails(),
+          macOS: const DarwinNotificationDetails(),
+        ),
+      );
+    } catch (e) {
+      debugPrint('showInstantNotification platform fallback: $e');
+    }
+  }
+
+  Future<void> triggerTestClassReminder() async {
+    final firstClass = MockData().schedules.isNotEmpty
+        ? MockData().schedules.first
+        : null;
+    await showInstantNotification(
+      id: 1601,
+      title: 'Pengingat H-1 Kuliah: ${firstClass?.title ?? "Statistika"}',
+      body:
+          'Besok pukul ${firstClass?.time ?? "09:00 - 10:40"} di ${firstClass?.room ?? "Ruang A.102"}. Jangan lupa bawa modul!',
+      category: NotificationCategory.kuliah,
+      androidDetails: _classChannel,
+    );
+  }
+
+  Future<void> triggerTestTaskReminder() async {
+    final firstTask = MockData().tasks.isNotEmpty
+        ? MockData().tasks.first
+        : null;
+    await showInstantNotification(
+      id: 1701,
+      title:
+          'Pengingat Deadline Tugas: ${firstTask?.courseName ?? "Statistika"}',
+      body:
+          'Tugas "${firstTask?.title ?? "Laporan Praktikum"}" batas pengumpulan ${firstTask?.deadlineText ?? "Hari ini, 20:00"}.',
+      category: NotificationCategory.tugas,
+      androidDetails: _taskChannel,
+    );
+  }
+
+  Future<void> triggerTestStudyAlarm() async {
+    final firstPlan = MockData().studyPlans.isNotEmpty
+        ? MockData().studyPlans.first
+        : null;
+    await showInstantNotification(
+      id: 1801,
+      title:
+          'Alarm Sesi Belajar: ${firstPlan?.courseName ?? "Pemrograman Web"}',
+      body:
+          'Saatnya mulai timer fokus "${firstPlan?.topic ?? "Slicing UI & Navigasi"}" selama ${firstPlan?.durationMinutes ?? 45} menit!',
+      category: NotificationCategory.belajar,
+      androidDetails: _studyChannel,
+    );
+  }
+
+  Future<void> _scheduleOrFallbackShow({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime scheduledAt,
+    required AndroidNotificationDetails androidDetails,
+    String? payload,
+  }) async {
+    try {
+      final now = DateTime.now();
+      if (scheduledAt.isAfter(now)) {
+        final tzDate = tz.TZDateTime.from(scheduledAt, tz.local);
+        await _plugin.zonedSchedule(
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: tzDate,
+          notificationDetails: NotificationDetails(
+            android: androidDetails,
+            iOS: const DarwinNotificationDetails(),
+            macOS: const DarwinNotificationDetails(),
+          ),
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          payload: payload,
+        );
+      } else {
+        await _plugin.show(
+          id: id,
+          title: title,
+          body: body,
+          notificationDetails: NotificationDetails(
+            android: androidDetails,
+            iOS: const DarwinNotificationDetails(),
+            macOS: const DarwinNotificationDetails(),
+          ),
+          payload: payload,
+        );
+      }
+    } catch (e) {
+      debugPrint('zonedSchedule fallback: $e');
+    }
+  }
+
+  DateTime _nextClassDateTime(ScheduleItem schedule) {
+    final now = DateTime.now();
+    if (schedule.date != null) {
+      return schedule.date!;
+    }
+    const dayMap = {
+      'Senin': DateTime.monday,
+      'Selasa': DateTime.tuesday,
+      'Rabu': DateTime.wednesday,
+      'Kamis': DateTime.thursday,
+      'Jumat': DateTime.friday,
+      'Sabtu': DateTime.saturday,
+      'Minggu': DateTime.sunday,
+    };
+    final targetWeekday = dayMap[schedule.day] ?? DateTime.monday;
+    int startHour = 8;
+    int startMinute = 0;
+    final firstPart = schedule.time.replaceAll('–', '-').split('-').first.trim();
+    final hm = firstPart.split(':');
+    if (hm.length == 2) {
+      startHour = int.tryParse(hm[0]) ?? 8;
+      startMinute = int.tryParse(hm[1]) ?? 0;
+    }
+
+    int daysUntil = (targetWeekday - now.weekday) % 7;
+    if (daysUntil <= 0) daysUntil += 7;
+    final classDay = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      startHour,
+      startMinute,
+    ).add(Duration(days: daysUntil));
+    return classDay;
+  }
+}

@@ -58,18 +58,20 @@ class _BelajarScreenState extends State<BelajarScreen> {
     );
 
     if (completed != null && mounted) {
-      final updated = plan.copyWith(
-        completedMinutes: plan.completedMinutes + completed,
-        isCompleted: (plan.completedMinutes + completed) >= plan.durationMinutes,
+      _mockData.recordStudySession(
+        plan: plan,
+        courseCode: plan.courseCode,
+        courseName: plan.courseName,
+        topic: plan.topic,
+        completedMinutes: completed,
       );
-      _mockData.updateStudyPlan(updated);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
             children: [
               const Icon(Icons.check_circle, color: Colors.white, size: 20),
               const SizedBox(width: 8),
-              Text('Sesi belajar selesai (+$completed menit tersimpan)'),
+              Text('Sesi belajar selesai (+$completed menit tersimpan ke SQLite)'),
             ],
           ),
           backgroundColor: AppTheme.success,
@@ -149,92 +151,110 @@ class _BelajarScreenState extends State<BelajarScreen> {
                   const SizedBox(height: 16),
 
                   // Weekly Study Target Card (Hero Feature 3 - FR-09 & FR-21)
-                  InkWell(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const ProgresBelajarScreen()),
-                      );
-                    },
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
+                  Builder(
+                    builder: (context) {
+                      final studyHours = _mockData.weeklyStudyHours;
+                      final targetHours = _mockData.weeklyTargetHours;
+                      final progress = _mockData.weeklyStudyProgress;
+                      final percent = (progress * 100).round();
+                      final remaining = (targetHours - studyHours).clamp(0.0, targetHours);
+                      final remainingStr = remaining == remaining.roundToDouble()
+                          ? remaining.toStringAsFixed(0)
+                          : remaining.toStringAsFixed(1);
+                      final targetStr = targetHours == targetHours.roundToDouble()
+                          ? targetHours.toStringAsFixed(0)
+                          : targetHours.toStringAsFixed(1);
+
+                      return InkWell(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const ProgresBelajarScreen()),
+                          );
+                        },
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppTheme.cardBorder),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.02),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Target Minggu ini : 6/10 Jam Belajar',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.textPrimary,
-                                ),
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: AppTheme.cardBorder),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.02),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
                               ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    '60%',
-                                    style: TextStyle(
+                                    'Target Minggu ini : ${_mockData.weeklyStudyHoursFormatted}/$targetStr Jam Belajar',
+                                    style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.bold,
-                                      color: AppTheme.primary,
+                                      color: AppTheme.textPrimary,
                                     ),
                                   ),
-                                  SizedBox(width: 4),
-                                  Icon(Icons.chevron_right, size: 16, color: AppTheme.textMuted),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        '$percent%',
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppTheme.primary,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      const Icon(Icons.chevron_right, size: 16, color: AppTheme.textMuted),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(6),
+                                child: LinearProgressIndicator(
+                                  value: progress,
+                                  minHeight: 8,
+                                  backgroundColor: AppTheme.cardBorder,
+                                  valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    remaining <= 0
+                                        ? 'Target belajar minggu ini tercapai!'
+                                        : '$remainingStr jam lagi menuju targetmu',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppTheme.textSecondary,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Lihat Rincian Progres >',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.primary.withValues(alpha: 0.9),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ],
                           ),
-                          const SizedBox(height: 10),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: const LinearProgressIndicator(
-                              value: 0.6,
-                              minHeight: 8,
-                              backgroundColor: AppTheme.cardBorder,
-                              valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primary),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text(
-                                '4 jam lagi menuju targetmu',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppTheme.textSecondary,
-                                ),
-                              ),
-                              Text(
-                                'Lihat Rincian Progres >',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.primary.withValues(alpha: 0.9),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 20),
                   Row(
@@ -357,16 +377,24 @@ class _BelajarScreenState extends State<BelajarScreen> {
         (result.startTime.hour * 60 + result.startTime.minute);
     final durationMinutes = dur > 0 ? dur : 45;
 
-    _mockData.addStudyPlan(
-      StudyPlanItem(
-        id: 'sp_${DateTime.now().millisecondsSinceEpoch}',
-        courseCode: code,
-        courseName: result.course,
-        topic: result.target,
-        scheduledTime: '${StudyPlan.formatDate(result.date)}, ${result.formattedTime}',
-        durationMinutes: durationMinutes,
-      ),
+    final newPlan = StudyPlanItem(
+      id: 'sp_${DateTime.now().millisecondsSinceEpoch}',
+      courseCode: code,
+      courseName: result.course,
+      topic: result.target,
+      scheduledTime: '${StudyPlan.formatDate(result.date)}, ${result.formattedTime}',
+      durationMinutes: durationMinutes,
     );
+
+    final exactAlarmTime = DateTime(
+      result.date.year,
+      result.date.month,
+      result.date.day,
+      result.startTime.hour,
+      result.startTime.minute,
+    );
+
+    _mockData.addStudyPlan(newPlan, scheduledAt: exactAlarmTime);
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(

@@ -5,6 +5,8 @@ import '../../widgets/agenda_timeline_card.dart';
 import '../../widgets/deadline_risk_banner.dart';
 import '../../widgets/quick_action_card.dart';
 import '../../widgets/stat_badge.dart';
+import '../../widgets/weekly_productivity_recap_card.dart';
+import '../belajar/weekly_recap_screen.dart';
 import '../tugas/detail_tugas_screen.dart';
 import '../jadwal/detail_jadwal_screen.dart';
 import '../jadwal/smart_agenda_screen.dart';
@@ -290,81 +292,22 @@ class _HomeScreenState extends State<HomeScreen> {
                 onScheduleStudy: () => widget.onNavigateTab(3),
               ),
               const SizedBox(height: 20),
-              // Weekly Productivity Recap Banner (Hero Feature 3)
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.cardBorder),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Progres minggu ini',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                        InkWell(
-                          onTap: () => widget.onNavigateTab(3),
-                          child: const Row(
-                            children: [
-                              Text(
-                                'Weekly Recap',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.primary,
-                                ),
-                              ),
-                              Icon(Icons.chevron_right, size: 16, color: AppTheme.primary),
-                            ],
-                          ),
-                        ),
-                      ],
+              // Weekly Productivity Recap Banner (Hero Feature 3 - FR-21)
+              WeeklyProductivityRecapCard(
+                completedTasks: _mockData.completedTasksCount,
+                totalTasks: _mockData.totalTasksCount,
+                studyHours: _mockData.weeklyStudyHours,
+                targetStudyHours: _mockData.weeklyTargetHours,
+                completedSessions: _mockData.currentWeekSessions.length,
+                dailyStudyHours: _mockData.weeklyDailyStudyHours,
+                onTapDetail: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const WeeklyRecapScreen(),
                     ),
-                    const SizedBox(height: 12),
-                    // Progress bar
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: const LinearProgressIndicator(
-                        value: 8 / 12,
-                        minHeight: 8,
-                        backgroundColor: AppTheme.cardBorder,
-                        valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primary),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '8/12 tugas selesai',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                        Text(
-                          '6/10 jam belajar',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
               const SizedBox(height: 24),
               // Akses Cepat Section

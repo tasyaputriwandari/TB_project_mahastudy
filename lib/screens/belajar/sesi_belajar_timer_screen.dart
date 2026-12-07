@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/notification_service.dart';
 import '../../widgets/custom_button.dart';
 import 'ringkasan_sesi_dialog.dart';
 
@@ -42,6 +43,11 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen> {
       } else {
         _timer?.cancel();
         setState(() => _isRunning = false);
+        NotificationService().showTimerFinishedAlarm(
+          courseName: widget.courseName,
+          topic: widget.topic,
+          minutes: widget.initialMinutes,
+        );
         _showCompletedDialog();
       }
     });
@@ -55,6 +61,14 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen> {
       _startTimer();
       setState(() => _isRunning = true);
     }
+  }
+
+  void _resetTimer() {
+    _timer?.cancel();
+    setState(() {
+      _remainingSeconds = _totalSeconds;
+      _isRunning = false;
+    });
   }
 
   Future<void> _showCompletedDialog() async {
@@ -217,32 +231,55 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen> {
                 ),
               ),
               const Spacer(),
-              // Pause / Play Button
-              Center(
-                child: InkWell(
-                  onTap: _toggleTimer,
-                  borderRadius: BorderRadius.circular(35),
-                  child: Container(
-                    width: 70,
-                    height: 70,
-                    decoration: BoxDecoration(
-                      color: AppTheme.primary,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.primary.withValues(alpha: 0.35),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      _isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                      size: 36,
-                      color: Colors.white,
+              // Pause / Play & Reset Buttons
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  InkWell(
+                    onTap: _resetTimer,
+                    borderRadius: BorderRadius.circular(28),
+                    child: Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F5F9),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppTheme.cardBorder),
+                      ),
+                      child: const Icon(
+                        Icons.refresh_rounded,
+                        size: 24,
+                        color: AppTheme.textSecondary,
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(width: 20),
+                  InkWell(
+                    onTap: _toggleTimer,
+                    borderRadius: BorderRadius.circular(35),
+                    child: Container(
+                      width: 70,
+                      height: 70,
+                      decoration: BoxDecoration(
+                        color: AppTheme.primary,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppTheme.primary.withValues(alpha: 0.35),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        _isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        size: 36,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 72),
+                ],
               ),
               const SizedBox(height: 18),
               // Secondary: Selesaikan Sesi

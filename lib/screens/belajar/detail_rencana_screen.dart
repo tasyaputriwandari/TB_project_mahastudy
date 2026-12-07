@@ -122,19 +122,19 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
     );
 
     if (completed != null && mounted) {
-      final newCompleted = _currentPlan.completedMinutes + completed;
-      final isFinished = newCompleted >= _currentPlan.durationMinutes;
-
-      final updated = _currentPlan.copyWith(
-        completedMinutes: newCompleted,
-        isCompleted: isFinished,
+      final updated = _mockData.recordStudySession(
+        plan: _currentPlan,
+        courseCode: _currentPlan.courseCode,
+        courseName: _currentPlan.courseName,
+        topic: _currentPlan.topic,
+        completedMinutes: completed,
       );
 
-      _mockData.updateStudyPlan(updated);
-
-      setState(() {
-        _currentPlan = updated;
-      });
+      if (updated != null) {
+        setState(() {
+          _currentPlan = updated;
+        });
+      }
     }
   }
 

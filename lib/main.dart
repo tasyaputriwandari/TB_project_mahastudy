@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 import 'data/mock_data.dart';
+import 'utils/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,7 +15,24 @@ void main() async {
       statusBarIconBrightness: Brightness.dark,
     ),
   );
-  await MockData().initDatabase();
+
+  final mockData = MockData();
+  final notifService = NotificationService();
+
+  await mockData.initSession();
+  await mockData.initDatabase();
+  await notifService.init();
+
+  mockData.onScheduleSaved = (schedule) {
+    notifService.scheduleClassReminderHMinus1(schedule);
+  };
+  mockData.onTaskSaved = (task) {
+    notifService.scheduleTaskDeadlineReminder(task);
+  };
+  mockData.onStudyPlanScheduled = (plan, scheduledAt) {
+    notifService.scheduleStudyPlanAlarm(plan, scheduledAt: scheduledAt);
+  };
+
   runApp(const MahastudyApp());
 }
 

@@ -3,6 +3,8 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 import '../models/course.dart';
 import '../models/schedule_item.dart';
+import '../models/study_plan_item.dart';
+import '../models/study_session_log.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._internal();
@@ -13,7 +15,7 @@ class DatabaseHelper {
   bool _isWebOrUnsupported = false;
 
   Future<Database?> get database async {
-    if (kIsWeb) {
+    if (kIsWeb || _isWebOrUnsupported) {
       _isWebOrUnsupported = true;
       return null;
     }
@@ -34,8 +36,9 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
   }
 
@@ -92,16 +95,59 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE study_plans (
         id TEXT PRIMARY KEY,
+        courseCode TEXT,
         title TEXT NOT NULL,
         courseName TEXT,
         targetMinutes INTEGER,
+        completedMinutes INTEGER DEFAULT 0,
         scheduledDate TEXT,
-        isDone INTEGER DEFAULT 0
+        isDone INTEGER DEFAULT 0,
+        notes TEXT
+      )
+    ''');
+
+    // 5. Tabel Riwayat Sesi Timer Fokus
+    await db.execute('''
+      CREATE TABLE study_sessions (
+        id TEXT PRIMARY KEY,
+        planId TEXT,
+        courseCode TEXT,
+        courseName TEXT NOT NULL,
+        topic TEXT NOT NULL,
+        durationMinutes INTEGER NOT NULL,
+        completedAt TEXT NOT NULL
       )
     ''');
 
     // Seed data awal jika baru pertama kali dibuat
     await _seedInitialData(db);
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      for (final alterSql in [
+        'ALTER TABLE study_plans ADD COLUMN courseCode TEXT',
+        'ALTER TABLE study_plans ADD COLUMN completedMinutes INTEGER DEFAULT 0',
+        'ALTER TABLE study_plans ADD COLUMN notes TEXT',
+      ]) {
+        try {
+          await db.execute(alterSql);
+        } catch (_) {
+          // Abaikan jika kolom sudah ada
+        }
+      }
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS study_sessions (
+          id TEXT PRIMARY KEY,
+          planId TEXT,
+          courseCode TEXT,
+          courseName TEXT NOT NULL,
+          topic TEXT NOT NULL,
+          durationMinutes INTEGER NOT NULL,
+          completedAt TEXT NOT NULL
+        )
+      ''');
+    }
   }
 
   Future<void> _seedInitialData(Database db) async {
@@ -366,5 +412,101 @@ class DatabaseHelper {
     final db = await database;
     if (db == null) return 0;
     return await db.delete('courses', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // ================= CRUD RENCANA BELAJAR (STUDY PLANS) =================
+  Future<List<StudyPlanItem>> getStudyPlans() async {
+    final db = await database;
+    if (db == null) return [];
+
+    final List<Map<String, dynamic>> maps = await db.query('study_plans');
+    return maps.map((m) {
+      final courseName = m['courseName']?.toString() ?? 'Mata Kuliah';
+      final fallbackCode = courseName.length >= 2
+          ? courseName.substring(0, 2).toUpperCase()
+          : courseName.toUpperCase();
+      return StudyPlanItem(
+        id: m['id'] as String,
+        courseCode: m['courseCode']?.toString() ?? fallbackCode,
+        courseName: courseName,
+        topic: m['title']?.toString() ?? '',
+        scheduledTime: m['scheduledDate']?.toString() ?? '',
+        durationMinutes: (m['targetMinutes'] as num?)?.toInt() ?? 45,
+        completedMinutes: (m['completedMinutes'] as num?)?.toInt() ?? 0,
+        isCompleted: ((m['isDone'] as num?)?.toInt() ?? 0) == 1,
+        notes: m['notes']?.toString() ?? '',
+      );
+    }).toList();
+  }
+
+  Future<int> insertStudyPlan(StudyPlanItem plan) async {
+    final db = await database;
+    if (db == null) return 0;
+
+    return await db.insert(
+      'study_plans',
+      {
+        'id': plan.id,
+        'courseCode': plan.courseCode,
+        'title': plan.topic,
+        'courseName': plan.courseName,
+        'targetMinutes': plan.durationMinutes,
+        'completedMinutes': plan.completedMinutes,
+        'scheduledDate': plan.scheduledTime,
+        'isDone': plan.isCompleted ? 1 : 0,
+        'notes': plan.notes,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<int> updateStudyPlan(StudyPlanItem plan) async {
+    final db = await database;
+    if (db == null) return 0;
+
+    return await db.update(
+      'study_plans',
+      {
+        'courseCode': plan.courseCode,
+        'title': plan.topic,
+        'courseName': plan.courseName,
+        'targetMinutes': plan.durationMinutes,
+        'completedMinutes': plan.completedMinutes,
+        'scheduledDate': plan.scheduledTime,
+        'isDone': plan.isCompleted ? 1 : 0,
+        'notes': plan.notes,
+      },
+      where: 'id = ?',
+      whereArgs: [plan.id],
+    );
+  }
+
+  Future<int> deleteStudyPlan(String id) async {
+    final db = await database;
+    if (db == null) return 0;
+    return await db.delete('study_plans', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // ================= CRUD RIWAYAT TIMER (STUDY SESSIONS) =================
+  Future<List<StudySessionLog>> getStudySessions() async {
+    final db = await database;
+    if (db == null) return [];
+
+    final List<Map<String, dynamic>> maps = await db.query(
+      'study_sessions',
+      orderBy: 'completedAt DESC',
+    );
+    return maps.map(StudySessionLog.fromMap).toList();
+  }
+
+  Future<int> insertStudySession(StudySessionLog session) async {
+    final db = await database;
+    if (db == null) return 0;
+
+    return await db.insert(
+      'study_sessions',
+      session.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../data/mock_data.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/notification_service.dart';
 import '../auth/login_screen.dart';
 
 class ProfilScreen extends StatelessWidget {
@@ -9,253 +10,293 @@ class ProfilScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mockData = MockData();
-    final user = mockData.currentUser;
 
-    return Scaffold(
-      backgroundColor: AppTheme.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top Brand Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return ListenableBuilder(
+      listenable: mockData,
+      builder: (context, _) {
+        final user = mockData.currentUser;
+
+        return Scaffold(
+          backgroundColor: AppTheme.background,
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Top Brand Header
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: AppTheme.primary,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: const Icon(
-                          Icons.school_rounded,
-                          size: 16,
-                          color: Colors.white,
-                        ),
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: AppTheme.primary,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Icon(
+                              Icons.school_rounded,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Text(
+                            'Mahastudy',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.primary,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Mahastudy',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.primary,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.successLight,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          'Mahasiswa Aktif',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.success,
+                          ),
                         ),
                       ),
                     ],
                   ),
+                  const SizedBox(height: 24),
+                  // Profile Header Card
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: AppTheme.successLight,
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppTheme.cardBorder),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.03),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
-                    child: const Text(
-                      'Mahasiswa Aktif',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.success,
-                      ),
+                    child: Row(
+                      children: [
+                        // Avatar
+                        Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            color: AppTheme.primary,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppTheme.primary.withValues(alpha: 0.25),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            user.name.isNotEmpty
+                                ? user.name[0].toUpperCase()
+                                : 'N',
+                            style: const TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                user.name,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                user.email,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.primaryLight,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  user.major,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTheme.primary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              // Profile Header Card
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppTheme.cardBorder),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
+                  const SizedBox(height: 20),
+                  // Academic Stats Card
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 16,
                     ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    // Avatar
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        color: AppTheme.primary,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppTheme.primary.withValues(alpha: 0.25),
-                            blurRadius: 8,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        user.name.isNotEmpty ? user.name[0].toUpperCase() : 'N',
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppTheme.cardBorder),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        _buildStatItem(
+                          '${mockData.courses.length}',
+                          'Mata Kuliah',
                         ),
-                      ),
+                        _buildDivider(),
+                        _buildStatItem(
+                          '${mockData.tasks.length}',
+                          'Total Tugas',
+                        ),
+                        _buildDivider(),
+                        _buildStatItem(
+                          '${mockData.weeklyStudyHoursFormatted} Jam',
+                          'Belajar Minggu Ini',
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            user.name,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            user.email,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppTheme.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppTheme.primaryLight,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              user.major,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.primary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              // Academic Stats Card
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.cardBorder),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _buildStatItem('4', 'Mata Kuliah'),
-                    _buildDivider(),
-                    _buildStatItem('12', 'Total Tugas'),
-                    _buildDivider(),
-                    _buildStatItem('6 Jam', 'Belajar Minggu Ini'),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'Pengaturan Akun',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              // Menu Settings List
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.cardBorder),
-                ),
-                child: Column(
-                  children: [
-                    _buildMenuItem(
-                      icon: Icons.person_outline_rounded,
-                      title: 'Edit Profil',
-                      subtitle: 'Ubah nama dan informasi studi',
-                      onTap: () {},
-                    ),
-                    const Divider(height: 1, color: AppTheme.cardBorder),
-                    _buildMenuItem(
-                      icon: Icons.notifications_none_rounded,
-                      title: 'Pengaturan Notifikasi',
-                      subtitle: 'Alarm kuliah, tugas, dan belajar',
-                      onTap: () {},
-                    ),
-                    const Divider(height: 1, color: AppTheme.cardBorder),
-                    _buildMenuItem(
-                      icon: Icons.track_changes_rounded,
-                      title: 'Target Belajar Mingguan',
-                      subtitle: 'Atur kuota jam fokus belajar',
-                      onTap: () {},
-                    ),
-                    const Divider(height: 1, color: AppTheme.cardBorder),
-                    _buildMenuItem(
-                      icon: Icons.lock_outline_rounded,
-                      title: 'Keamanan & Kata Sandi',
-                      subtitle: 'Perbarui sandi akun',
-                      onTap: () {},
-                    ),
-                    const Divider(height: 1, color: AppTheme.cardBorder),
-                    _buildMenuItem(
-                      icon: Icons.help_outline_rounded,
-                      title: 'Bantuan & FAQ',
-                      subtitle: 'Panduan penggunaan Mahastudy',
-                      onTap: () {},
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              // Logout Button
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => _confirmLogout(context),
-                  icon: const Icon(Icons.logout_rounded, size: 18, color: AppTheme.danger),
-                  label: const Text(
-                    'Keluar dari Akun',
+                  ),
+                  const SizedBox(height: 24),
+                  const Text(
+                    'Pengaturan Akun',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.danger,
+                      color: AppTheme.textPrimary,
                     ),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: AppTheme.danger.withValues(alpha: 0.5), width: 1.2),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                  const SizedBox(height: 12),
+                  // Menu Settings List
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppTheme.cardBorder),
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(16),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: [
+                          _buildMenuItem(
+                            icon: Icons.person_outline_rounded,
+                            title: 'Edit Profil',
+                            subtitle: 'Ubah nama dan informasi studi',
+                            onTap: () {},
+                          ),
+                          const Divider(height: 1, color: AppTheme.cardBorder),
+                          _buildMenuItem(
+                            icon: Icons.notifications_none_rounded,
+                            title: 'Pengaturan Notifikasi',
+                            subtitle:
+                                'Pengingat H-1 kuliah, deadline tugas & alarm belajar',
+                            onTap: () => _showNotificationSettingsSheet(context),
+                          ),
+                          const Divider(height: 1, color: AppTheme.cardBorder),
+                          _buildMenuItem(
+                            icon: Icons.track_changes_rounded,
+                            title: 'Target Belajar Mingguan',
+                            subtitle:
+                                'Target saat ini: ${mockData.weeklyTargetHours.toStringAsFixed(0)} jam / minggu',
+                            onTap: () => _showWeeklyTargetDialog(context),
+                          ),
+                          const Divider(height: 1, color: AppTheme.cardBorder),
+                          _buildMenuItem(
+                            icon: Icons.lock_outline_rounded,
+                            title: 'Keamanan & Kata Sandi',
+                            subtitle: 'Perbarui sandi akun',
+                            onTap: () {},
+                          ),
+                          const Divider(height: 1, color: AppTheme.cardBorder),
+                          _buildMenuItem(
+                            icon: Icons.help_outline_rounded,
+                            title: 'Bantuan & FAQ',
+                            subtitle: 'Panduan penggunaan Mahastudy',
+                            onTap: () {},
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 24),
+                  // Logout Button
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () => _confirmLogout(context),
+                      icon: const Icon(
+                        Icons.logout_rounded,
+                        size: 18,
+                        color: AppTheme.danger,
+                      ),
+                      label: const Text(
+                        'Keluar dari Akun',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.danger,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(
+                          color: AppTheme.danger.withValues(alpha: 0.5),
+                          width: 1.2,
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                ],
               ),
-              const SizedBox(height: 24),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -314,25 +355,272 @@ class ProfilScreen extends StatelessWidget {
         subtitle,
         style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
       ),
-      trailing: const Icon(Icons.chevron_right, size: 20, color: AppTheme.textMuted),
+      trailing: const Icon(
+        Icons.chevron_right,
+        size: 20,
+        color: AppTheme.textMuted,
+      ),
       onTap: onTap,
     );
   }
 
+  void _showNotificationSettingsSheet(BuildContext context) {
+    final service = NotificationService();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppTheme.cardBorder,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Notifikasi Pengingat Lokal',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Atur dan uji notifikasi status bar untuk kuliah, tugas, dan sesi belajar.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppTheme.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    activeThumbColor: AppTheme.primary,
+                    title: const Text(
+                      'Pengingat H-1 Kuliah (FR-16)',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Notifikasi sehari sebelum jadwal kuliah dimulai',
+                      style: TextStyle(fontSize: 11),
+                    ),
+                    value: service.enableClassReminders,
+                    onChanged: (v) =>
+                        setModalState(() => service.enableClassReminders = v),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    activeThumbColor: AppTheme.primary,
+                    title: const Text(
+                      'Pengingat Deadline Tugas (FR-17)',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Peringatan sebelum batas waktu pengumpulan tugas',
+                      style: TextStyle(fontSize: 11),
+                    ),
+                    value: service.enableTaskReminders,
+                    onChanged: (v) =>
+                        setModalState(() => service.enableTaskReminders = v),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    activeThumbColor: AppTheme.primary,
+                    title: const Text(
+                      'Alarm Sesi Belajar (FR-18)',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Alarm waktu mulai rencana belajar & selesai timer fokus',
+                      style: TextStyle(fontSize: 11),
+                    ),
+                    value: service.enableStudyAlarms,
+                    onChanged: (v) =>
+                        setModalState(() => service.enableStudyAlarms = v),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Uji Kirim Notifikasi ke Status Bar HP:',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          await service.triggerTestClassReminder();
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Notifikasi H-1 Kuliah dikirim!',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.school_outlined, size: 15),
+                        label: const Text(
+                          'H-1 Kuliah',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          await service.triggerTestTaskReminder();
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Notifikasi Deadline Tugas dikirim!',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.assignment_outlined, size: 15),
+                        label: const Text(
+                          'Deadline Tugas',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          await service.triggerTestStudyAlarm();
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Alarm Sesi Belajar dikirim!',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.alarm_rounded, size: 15),
+                        label: const Text(
+                          'Alarm Belajar',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showWeeklyTargetDialog(BuildContext context) {
+    final mockData = MockData();
+    double selectedHours = mockData.weeklyTargetHours;
+
+    showDialog<void>(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (dialogCtx, setDialogState) {
+            return AlertDialog(
+              title: const Text('Target Belajar Mingguan'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${selectedHours.toStringAsFixed(0)} Jam / Minggu',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primary,
+                    ),
+                  ),
+                  Slider(
+                    value: selectedHours.clamp(2.0, 30.0),
+                    min: 2,
+                    max: 30,
+                    divisions: 28,
+                    activeColor: AppTheme.primary,
+                    onChanged: (val) =>
+                        setDialogState(() => selectedHours = val),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Batal'),
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    await mockData.updateWeeklyTargetHours(selectedHours);
+                    if (ctx.mounted) Navigator.pop(ctx);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primary,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: const Text('Simpan'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
   void _confirmLogout(BuildContext context) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Keluar dari Akun?'),
-        content: const Text('Apakah Anda yakin ingin keluar dari aplikasi Mahastudy?'),
+        content: const Text(
+          'Sesi akun yang tersimpan akan dihapus dan Anda harus login kembali.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Batal'),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
+              await MockData().logoutUser();
+              if (!ctx.mounted) return;
               Navigator.pop(ctx);
+              if (!context.mounted) return;
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (_) => const LoginScreen()),

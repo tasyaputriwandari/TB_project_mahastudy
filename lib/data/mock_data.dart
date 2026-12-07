@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import '../models/course.dart';
 import '../models/notification_item.dart';
 import '../models/schedule_item.dart';
-import '../models/task_item.dart';
 import '../models/study_plan_item.dart';
+import '../models/study_session_log.dart';
+import '../models/task_item.dart';
 import '../models/user_model.dart';
 import 'database_helper.dart';
+import 'session_helper.dart';
 
 class MockUserAccount {
   final UserModel user;
@@ -15,6 +17,21 @@ class MockUserAccount {
     required this.user,
     required this.password,
   });
+
+  Map<String, dynamic> toMap() => {
+        'user': user.toMap(),
+        'password': password,
+      };
+
+  factory MockUserAccount.fromMap(Map<String, dynamic> map) {
+    final userMap = map['user'] is Map
+        ? Map<String, dynamic>.from(map['user'] as Map)
+        : <String, dynamic>{};
+    return MockUserAccount(
+      user: UserModel.fromMap(userMap),
+      password: map['password']?.toString() ?? '',
+    );
+  }
 }
 
 class MockData extends ChangeNotifier {
@@ -24,14 +41,101 @@ class MockData extends ChangeNotifier {
 
   final DatabaseHelper _dbHelper = DatabaseHelper();
   bool _isDbInitialized = false;
+  bool _isSessionInitialized = false;
+
+  /// Callback opsional agar layanan notifikasi lokal ikut menjadwalkan pengingat
+  /// saat rencana belajar, jadwal kuliah, atau tugas baru dibuat.
+  void Function(StudyPlanItem plan, DateTime? scheduledAt)? onStudyPlanScheduled;
+  void Function(ScheduleItem schedule)? onScheduleSaved;
+  void Function(TaskItem task)? onTaskSaved;
+
+  static List<StudySessionLog> _buildDefaultStudySessions() {
+    final now = DateTime.now();
+    final monday = DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: now.weekday - 1));
+    return [
+      StudySessionLog(
+        id: 'ss1',
+        planId: 'sp1',
+        courseCode: 'PW',
+        courseName: 'Pemrograman Web',
+        topic: 'Slicing UI & Navigasi',
+        durationMinutes: 90,
+        completedAt: monday.add(const Duration(hours: 19)),
+      ),
+      StudySessionLog(
+        id: 'ss2',
+        planId: 'sp2',
+        courseCode: 'ST',
+        courseName: 'Statistika',
+        topic: 'Latihan Regresi Bab 4',
+        durationMinutes: 120,
+        completedAt: monday.add(const Duration(days: 1, hours: 14)),
+      ),
+      StudySessionLog(
+        id: 'ss3',
+        planId: 'sp3',
+        courseCode: 'BD',
+        courseName: 'Basis Data',
+        topic: 'Normalisasi Database',
+        durationMinutes: 60,
+        completedAt: monday.add(const Duration(days: 2, hours: 16)),
+      ),
+      StudySessionLog(
+        id: 'ss4',
+        planId: 'sp1',
+        courseCode: 'PW',
+        courseName: 'Pemrograman Web',
+        topic: 'State Management & SQLite',
+        durationMinutes: 90,
+        completedAt: monday.add(const Duration(days: 3, hours: 20)),
+      ),
+    ];
+  }
+
+  Future<void> initSession() async {
+    if (_isSessionInitialized) return;
+    try {
+      final savedAccounts = await SessionHelper.loadRegisteredAccounts();
+      for (final raw in savedAccounts) {
+        final acc = MockUserAccount.fromMap(raw);
+        _registeredUsers.removeWhere(
+          (existing) =>
+              existing.user.email.toLowerCase() ==
+                  acc.user.email.toLowerCase() ||
+              existing.user.name.toLowerCase() == acc.user.name.toLowerCase(),
+        );
+        _registeredUsers.add(acc);
+      }
+
+      final savedTarget = await SessionHelper.loadWeeklyTargetHours();
+      if (savedTarget != null && savedTarget > 0) {
+        weeklyTargetHours = savedTarget;
+      }
+
+      final session = await SessionHelper.loadLoginSession();
+      if (session.isLoggedIn && session.user != null) {
+        currentUser = session.user!;
+        isUserLoggedIn = true;
+        hasSavedSession = true;
+      } else {
+        hasSavedSession = false;
+      }
+      _isSessionInitialized = true;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Session initialization error: $e');
+    }
+  }
 
   Future<void> initDatabase() async {
     if (_isDbInitialized) return;
     try {
       final dbCourses = await _dbHelper.getCourses();
       if (dbCourses.isNotEmpty) {
-        courses.clear();
-        courses.addAll(dbCourses);
+        courses
+          ..clear()
+          ..addAll(dbCourses);
       } else {
         for (final c in courses) {
           await _dbHelper.insertCourse(c);
@@ -40,11 +144,34 @@ class MockData extends ChangeNotifier {
 
       final dbSchedules = await _dbHelper.getSchedules();
       if (dbSchedules.isNotEmpty) {
-        schedules.clear();
-        schedules.addAll(dbSchedules);
+        schedules
+          ..clear()
+          ..addAll(dbSchedules);
       } else {
         for (final s in schedules) {
           await _dbHelper.insertSchedule(s);
+        }
+      }
+
+      final dbStudyPlans = await _dbHelper.getStudyPlans();
+      if (dbStudyPlans.isNotEmpty) {
+        studyPlans
+          ..clear()
+          ..addAll(dbStudyPlans);
+      } else {
+        for (final sp in studyPlans) {
+          await _dbHelper.insertStudyPlan(sp);
+        }
+      }
+
+      final dbStudySessions = await _dbHelper.getStudySessions();
+      if (dbStudySessions.isNotEmpty) {
+        studySessions
+          ..clear()
+          ..addAll(dbStudySessions);
+      } else {
+        for (final ss in studySessions) {
+          await _dbHelper.insertStudySession(ss);
         }
       }
 
@@ -67,7 +194,8 @@ class MockData extends ChangeNotifier {
     ),
   ];
 
-  List<MockUserAccount> get registeredUsers => List.unmodifiable(_registeredUsers);
+  List<MockUserAccount> get registeredUsers =>
+      List.unmodifiable(_registeredUsers);
 
   MockUserAccount? findAccount(String identifier) {
     final clean = identifier.trim().toLowerCase();
@@ -87,12 +215,42 @@ class MockData extends ChangeNotifier {
     return findAccount(identifier) != null;
   }
 
-  void registerUser(UserModel user, String password) {
-    _registeredUsers.removeWhere((acc) =>
-        acc.user.email.toLowerCase() == user.email.toLowerCase() ||
-        acc.user.name.toLowerCase() == user.name.toLowerCase());
+  Future<void> loginUser(UserModel user) async {
+    currentUser = user;
+    isUserLoggedIn = true;
+    hasSavedSession = true;
+    await SessionHelper.saveLoginSession(user);
+    notifyListeners();
+  }
+
+  Future<void> registerUser(UserModel user, String password) async {
+    _registeredUsers.removeWhere(
+      (acc) =>
+          acc.user.email.toLowerCase() == user.email.toLowerCase() ||
+          acc.user.name.toLowerCase() == user.name.toLowerCase(),
+    );
     _registeredUsers.add(MockUserAccount(user: user, password: password));
     currentUser = user;
+    isUserLoggedIn = true;
+    hasSavedSession = true;
+    await SessionHelper.saveRegisteredAccounts(
+      _registeredUsers.map((a) => a.toMap()).toList(),
+    );
+    await SessionHelper.saveLoginSession(user);
+    notifyListeners();
+  }
+
+  Future<void> logoutUser() async {
+    isUserLoggedIn = false;
+    hasSavedSession = false;
+    await SessionHelper.clearLoginSession();
+    notifyListeners();
+  }
+
+  Future<void> updateWeeklyTargetHours(double hours) async {
+    if (hours <= 0) return;
+    weeklyTargetHours = hours;
+    await SessionHelper.saveWeeklyTargetHours(hours);
     notifyListeners();
   }
 
@@ -104,17 +262,47 @@ class MockData extends ChangeNotifier {
   );
 
   bool isUserLoggedIn = true;
+  bool hasSavedSession = false;
   bool showEmptyState = false; // Toggle to view populated vs empty state
+  double weeklyTargetHours = 10.0;
 
   final List<Course> courses = [
-    const Course(id: 'c1', code: 'ST', name: 'Statistika', lecturer: 'Dr. Irwan, M.Kom', room: 'Ruang A.102', sks: 3),
-    const Course(id: 'c2', code: 'PW', name: 'Pemrograman Web', lecturer: 'Ahmad Fauzi, M.T', room: 'Lab Komputer 2', sks: 4),
-    const Course(id: 'c3', code: 'IMK', name: 'Interaksi Manusia Komputer', lecturer: 'Siti Rahma, M.Kom', room: 'Ruang C.301', sks: 3),
-    const Course(id: 'c4', code: 'BD', name: 'Basis Data', lecturer: 'Hendra Saputra, S.T., M.Cs', room: 'Lab Komputer 1', sks: 3),
+    const Course(
+      id: 'c1',
+      code: 'ST',
+      name: 'Statistika',
+      lecturer: 'Dr. Irwan, M.Kom',
+      room: 'Ruang A.102',
+      sks: 3,
+    ),
+    const Course(
+      id: 'c2',
+      code: 'PW',
+      name: 'Pemrograman Web',
+      lecturer: 'Ahmad Fauzi, M.T',
+      room: 'Lab Komputer 2',
+      sks: 4,
+    ),
+    const Course(
+      id: 'c3',
+      code: 'IMK',
+      name: 'Interaksi Manusia Komputer',
+      lecturer: 'Siti Rahma, M.Kom',
+      room: 'Ruang C.301',
+      sks: 3,
+    ),
+    const Course(
+      id: 'c4',
+      code: 'BD',
+      name: 'Basis Data',
+      lecturer: 'Hendra Saputra, S.T., M.Cs',
+      room: 'Lab Komputer 1',
+      sks: 3,
+    ),
   ];
 
   final List<ScheduleItem> schedules = [
-    ScheduleItem(
+    const ScheduleItem(
       id: 's1',
       title: 'Statistika',
       subtitle: 'Kuliah • Ruang A.102',
@@ -126,7 +314,7 @@ class MockData extends ChangeNotifier {
       lecturer: 'Dr. Irwan, M.Kom',
       notes: 'Bawa modul praktikum bab 4 regresi.',
     ),
-    ScheduleItem(
+    const ScheduleItem(
       id: 's2',
       title: 'Pemrograman Web',
       subtitle: 'Kuliah • Lab Komputer 2',
@@ -138,7 +326,7 @@ class MockData extends ChangeNotifier {
       lecturer: 'Ahmad Fauzi, M.T',
       notes: 'Lanjutan materi Flutter state management.',
     ),
-    ScheduleItem(
+    const ScheduleItem(
       id: 's3',
       title: 'Basis Data',
       subtitle: 'Kuliah • Lab Komputer 1',
@@ -149,7 +337,7 @@ class MockData extends ChangeNotifier {
       type: ScheduleType.kuliah,
       lecturer: 'Hendra Saputra, S.T., M.Cs',
     ),
-    ScheduleItem(
+    const ScheduleItem(
       id: 's4',
       title: 'Interaksi Manusia Komputer',
       subtitle: 'Kuliah • Ruang C.301',
@@ -257,6 +445,34 @@ class MockData extends ChangeNotifier {
       notes: 'Gunakan Flutter StatelessWidget & theme system.',
       isRiskAlert: false,
     ),
+    TaskItem(
+      id: 't4',
+      courseId: 'c4',
+      courseName: 'Basis Data',
+      title: 'Latihan ERD & Normalisasi 3NF',
+      deadlineText: 'Kemarin, 23:59',
+      deadline: DateTime.now().subtract(const Duration(days: 1)),
+      priority: TaskPriority.sedang,
+      status: TaskStatus.selesai,
+      notes: 'Studi kasus sistem akademik kampus.',
+      isRiskAlert: false,
+      proofFileName: 'ERD_BasisData.pdf',
+      proofFileSize: '840 KB • Dokumen PDF',
+    ),
+    TaskItem(
+      id: 't5',
+      courseId: 'c2',
+      courseName: 'Pemrograman Web',
+      title: 'Setup project Flutter Mahastudy',
+      deadlineText: '2 hari lalu',
+      deadline: DateTime.now().subtract(const Duration(days: 2)),
+      priority: TaskPriority.tinggi,
+      status: TaskStatus.selesai,
+      notes: 'Inisialisasi struktur folder & navigasi utama.',
+      isRiskAlert: false,
+      proofFileName: 'Repo_Mahastudy.png',
+      proofFileSize: '950 KB • Tangkapan layar',
+    ),
   ];
 
   final List<StudyPlanItem> studyPlans = [
@@ -267,6 +483,7 @@ class MockData extends ChangeNotifier {
       topic: 'Slicing UI & Navigasi',
       scheduledTime: 'Hari ini, 19:30',
       durationMinutes: 45,
+      completedMinutes: 15,
     ),
     StudyPlanItem(
       id: 'sp2',
@@ -283,8 +500,12 @@ class MockData extends ChangeNotifier {
       topic: 'Normalisasi Database',
       scheduledTime: 'Kamis, 16:00',
       durationMinutes: 50,
+      completedMinutes: 50,
+      isCompleted: true,
     ),
   ];
+
+  final List<StudySessionLog> studySessions = _buildDefaultStudySessions();
 
   final List<NotificationItem> notifications = [
     NotificationItem(
@@ -298,7 +519,8 @@ class MockData extends ChangeNotifier {
     NotificationItem(
       id: 'n2',
       title: 'Peringatan Deadline Tugas',
-      message: 'Laporan praktikum Statistika batas pengumpulan malam ini pukul 20:00 WIB.',
+      message:
+          'Laporan praktikum Statistika batas pengumpulan malam ini pukul 20:00 WIB.',
       timestamp: DateTime.now().subtract(const Duration(hours: 2)),
       category: NotificationCategory.tugas,
       isRead: false,
@@ -306,7 +528,8 @@ class MockData extends ChangeNotifier {
     NotificationItem(
       id: 'n3',
       title: 'Jadwal Ujian Mendatang',
-      message: 'UTS Statistika dijadwalkan pada Senin, 20 Oktober di Ruang B.201.',
+      message:
+          'UTS Statistika dijadwalkan pada Senin, 20 Oktober di Ruang B.201.',
       timestamp: DateTime.now().subtract(const Duration(hours: 5)),
       category: NotificationCategory.ujian,
       isRead: true,
@@ -314,7 +537,8 @@ class MockData extends ChangeNotifier {
     NotificationItem(
       id: 'n4',
       title: 'Undangan Rapat BEM',
-      message: 'Rapat koordinasi BEM FTI besok Selasa pukul 16:00 di Sekretariat.',
+      message:
+          'Rapat koordinasi BEM FTI besok Selasa pukul 16:00 di Sekretariat.',
       timestamp: DateTime.now().subtract(const Duration(days: 1)),
       category: NotificationCategory.organisasi,
       isRead: true,
@@ -322,12 +546,68 @@ class MockData extends ChangeNotifier {
     NotificationItem(
       id: 'n5',
       title: 'Sesi Belajar Mahastudy',
-      message: 'Sesi belajar Slicing UI & Navigasi dijadwalkan pukul 19:30 nanti malam.',
+      message:
+          'Sesi belajar Slicing UI & Navigasi dijadwalkan pukul 19:30 nanti malam.',
       timestamp: DateTime.now().subtract(const Duration(days: 1, hours: 3)),
       category: NotificationCategory.belajar,
       isRead: true,
     ),
   ];
+
+  // ================= METRIK WEEKLY PRODUCTIVITY RECAP (FR-21) =================
+  DateTime get currentWeekMonday {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: now.weekday - 1));
+  }
+
+  List<StudySessionLog> get currentWeekSessions {
+    final start = currentWeekMonday;
+    final end = start.add(const Duration(days: 7));
+    return studySessions.where((s) {
+      return !s.completedAt.isBefore(start) && s.completedAt.isBefore(end);
+    }).toList();
+  }
+
+  int get weeklyStudyMinutes {
+    return currentWeekSessions.fold<int>(
+      0,
+      (sum, item) => sum + item.durationMinutes,
+    );
+  }
+
+  double get weeklyStudyHours => weeklyStudyMinutes / 60.0;
+
+  String get weeklyStudyHoursFormatted {
+    final h = weeklyStudyHours;
+    return h == h.roundToDouble() ? h.toStringAsFixed(0) : h.toStringAsFixed(1);
+  }
+
+  double get weeklyStudyProgress => weeklyTargetHours > 0
+      ? (weeklyStudyHours / weeklyTargetHours).clamp(0.0, 1.0)
+      : 0.0;
+
+  int get completedTasksCount =>
+      tasks.where((t) => t.status == TaskStatus.selesai).length;
+
+  int get totalTasksCount => tasks.length;
+
+  double get taskCompletionProgress => totalTasksCount > 0
+      ? (completedTasksCount / totalTasksCount).clamp(0.0, 1.0)
+      : 0.0;
+
+  int get taskCompletionPercent => (taskCompletionProgress * 100).round();
+
+  List<double> get weeklyDailyStudyHours {
+    final dailyMinutes = List<int>.filled(7, 0);
+    for (final session in currentWeekSessions) {
+      final idx = (session.completedAt.weekday - 1).clamp(0, 6);
+      dailyMinutes[idx] += session.durationMinutes;
+    }
+    return dailyMinutes
+        .map((m) => double.parse((m / 60.0).toStringAsFixed(1)))
+        .toList();
+  }
 
   // Helper methods for Course Management
   void addCourse(Course course) {
@@ -367,6 +647,7 @@ class MockData extends ChangeNotifier {
       debugPrint('Error inserting schedule into SQLite: $e');
       return 0;
     });
+    onScheduleSaved?.call(item);
     notifyListeners();
   }
 
@@ -378,6 +659,7 @@ class MockData extends ChangeNotifier {
         debugPrint('Error updating schedule in SQLite: $e');
         return 0;
       });
+      onScheduleSaved?.call(updated);
       notifyListeners();
     }
   }
@@ -392,6 +674,11 @@ class MockData extends ChangeNotifier {
   }
 
   // Helper methods for Notifications
+  void addInAppNotification(NotificationItem item) {
+    notifications.insert(0, item);
+    notifyListeners();
+  }
+
   void markNotificationAsRead(String id) {
     final index = notifications.indexWhere((n) => n.id == id);
     if (index != -1) {
@@ -407,11 +694,13 @@ class MockData extends ChangeNotifier {
     notifyListeners();
   }
 
-  int get unreadNotificationCount => notifications.where((n) => !n.isRead).length;
+  int get unreadNotificationCount =>
+      notifications.where((n) => !n.isRead).length;
 
-  // Helper methods to update state
+  // Helper methods to update Tasks
   void addTask(TaskItem task) {
     tasks.insert(0, task);
+    onTaskSaved?.call(task);
     notifyListeners();
   }
 
@@ -425,8 +714,14 @@ class MockData extends ChangeNotifier {
     }
   }
 
-  void addStudyPlan(StudyPlanItem plan) {
+  // Helper methods for Study Plans & Timer Sessions (persisted to SQLite)
+  void addStudyPlan(StudyPlanItem plan, {DateTime? scheduledAt}) {
     studyPlans.add(plan);
+    _dbHelper.insertStudyPlan(plan).catchError((e) {
+      debugPrint('Error inserting study plan into SQLite: $e');
+      return 0;
+    });
+    onStudyPlanScheduled?.call(plan, scheduledAt);
     notifyListeners();
   }
 
@@ -434,13 +729,67 @@ class MockData extends ChangeNotifier {
     final index = studyPlans.indexWhere((p) => p.id == updated.id);
     if (index != -1) {
       studyPlans[index] = updated;
+      _dbHelper.updateStudyPlan(updated).catchError((e) {
+        debugPrint('Error updating study plan in SQLite: $e');
+        return 0;
+      });
       notifyListeners();
     }
   }
 
   void deleteStudyPlan(String id) {
     studyPlans.removeWhere((p) => p.id == id);
+    _dbHelper.deleteStudyPlan(id).catchError((e) {
+      debugPrint('Error deleting study plan from SQLite: $e');
+      return 0;
+    });
     notifyListeners();
+  }
+
+  StudyPlanItem? recordStudySession({
+    StudyPlanItem? plan,
+    required String courseCode,
+    required String courseName,
+    required String topic,
+    required int completedMinutes,
+  }) {
+    if (completedMinutes <= 0) return plan;
+
+    final sessionLog = StudySessionLog(
+      id: 'ss_${DateTime.now().millisecondsSinceEpoch}',
+      planId: plan?.id,
+      courseCode: courseCode,
+      courseName: courseName,
+      topic: topic,
+      durationMinutes: completedMinutes,
+      completedAt: DateTime.now(),
+    );
+
+    studySessions.insert(0, sessionLog);
+    _dbHelper.insertStudySession(sessionLog).catchError((e) {
+      debugPrint('Error inserting study session into SQLite: $e');
+      return 0;
+    });
+
+    StudyPlanItem? updatedPlan;
+    if (plan != null) {
+      final newCompleted = plan.completedMinutes + completedMinutes;
+      updatedPlan = plan.copyWith(
+        completedMinutes: newCompleted,
+        isCompleted: newCompleted >= plan.durationMinutes,
+      );
+      final index = studyPlans.indexWhere((p) => p.id == plan.id);
+      if (index != -1) {
+        studyPlans[index] = updatedPlan;
+      }
+      _dbHelper.updateStudyPlan(updatedPlan).catchError((e) {
+        debugPrint('Error updating study plan minutes in SQLite: $e');
+        return 0;
+      });
+    }
+
+    notifyListeners();
+    return updatedPlan;
   }
 
   void toggleEmptyState() {

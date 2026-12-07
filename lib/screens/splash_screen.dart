@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../../theme/app_theme.dart';
+import '../data/mock_data.dart';
+import '../theme/app_theme.dart';
 import 'auth/login_screen.dart';
+import 'main_navigation_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -18,9 +20,12 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
     _timer = Timer(const Duration(seconds: 2), () {
       if (mounted) {
+        final Widget destination = MockData().hasSavedSession
+            ? const MainNavigationScreen()
+            : const LoginScreen();
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
+          MaterialPageRoute(builder: (_) => destination),
         );
       }
     });

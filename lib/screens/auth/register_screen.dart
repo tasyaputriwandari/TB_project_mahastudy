@@ -85,18 +85,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     setState(() => _isLoading = true);
-    Future.delayed(const Duration(milliseconds: 600), () {
+    Future.delayed(const Duration(milliseconds: 600), () async {
       if (!mounted) return;
       setState(() => _isLoading = false);
 
-      // Save and register user profile info
+      // Save and register user profile info + persist session
       final newUser = UserModel(
         id: 'u_${DateTime.now().millisecondsSinceEpoch}',
         name: name,
         email: email,
         major: major,
       );
-      MockData().registerUser(newUser, password);
+      await MockData().registerUser(newUser, password);
+      if (!mounted) return;
 
       // Navigate to Home with success toast banner
       Navigator.pushAndRemoveUntil(
