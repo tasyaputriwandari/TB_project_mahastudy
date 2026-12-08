@@ -175,6 +175,17 @@ class MockData extends ChangeNotifier {
         }
       }
 
+      final dbTasks = await _dbHelper.getTasks();
+      if (dbTasks.isNotEmpty) {
+        tasks
+          ..clear()
+          ..addAll(dbTasks);
+      } else {
+        for (final t in tasks) {
+          await _dbHelper.insertTask(t);
+        }
+      }
+
       _isDbInitialized = true;
       notifyListeners();
     } catch (e) {
@@ -697,21 +708,136 @@ class MockData extends ChangeNotifier {
   int get unreadNotificationCount =>
       notifications.where((n) => !n.isRead).length;
 
-  // Helper methods to update Tasks
+  // Helper methods to update Tasks (persisted to SQLite)
   void addTask(TaskItem task) {
     tasks.insert(0, task);
+    _dbHelper.insertTask(task).catchError((e) {
+      debugPrint('Error inserting task into SQLite: $e');
+      return 0;
+    });
     onTaskSaved?.call(task);
     notifyListeners();
   }
 
-  void markTaskComplete(String taskId, String fileName, String fileSize) {
-    final index = tasks.indexWhere((t) => t.id == taskId);
+  void updateTask(TaskItem updated) {
+    final index = tasks.indexWhere((t) => t.id == updated.id);
     if (index != -1) {
-      tasks[index].status = TaskStatus.selesai;
-      tasks[index].proofFileName = fileName;
-      tasks[index].proofFileSize = fileSize;
+      tasks[index] = updated;
+      _dbHelper.updateTask(updated).catchError((e) {
+        debugPrint('Error updating task in SQLite: $e');
+        return 0;
+      });
+      onTaskSaved?.call(updated);
       notifyListeners();
     }
+  }
+
+  void updateTaskStatus(String taskId, TaskStatus status) {
+    final index = tasks.indexWhere((t) => t.id == taskId);
+    if (index != -1) {
+      final updated = tasks[index].copyWith(status: status);
+      tasks[index] = updated;
+      _dbHelper.updateTask(updated).catchError((e) {
+        debugPrint('Error updating task status in SQLite: $e');
+        return 0;
+      });
+      notifyListeners();
+    }
+  }
+
+  void deleteTask(String taskId) {
+    tasks.removeWhere((t) => t.id == taskId);
+    _dbHelper.deleteTask(taskId).catchError((e) {
+      debugPrint('Error deleting task from SQLite: $e');
+      return 0;
+    });
+    notifyListeners();
+  }
+
+  void markTaskComplete(
+    String taskId,
+    String fileName,
+    String fileSize, {
+    String? filePath,
+  }) {
+    final index = tasks.indexWhere((t) => t.id == taskId);
+    if (index != -1) {
+      final updated = tasks[index].copyWith(
+        status: TaskStatus.selesai,
+        proofFileName: fileName,
+        proofFileSize: fileSize,
+        proofFilePath: filePath ?? tasks[index].proofFilePath,
+      );
+      tasks[index] = updated;
+      _dbHelper.updateTask(updated).catchError((e) {
+        debugPrint('Error marking task complete in SQLite: $e');
+        return 0;
+      });
+      notifyListeners();
+    }
+  }
+
+  // Deadline Risk Alert (FR-20): Evaluasi dinamis berdasarkan sisa waktu,
+  // rencana belajar terkait, dan kepadatan jadwal pada hari deadline.
+  static String _weekdayNameId(int weekday) {
+    const names = [
+      'Senin',
+      'Selasa',
+      'Rabu',
+      'Kamis',
+      'Jumat',
+      'Sabtu',
+      'Minggu',
+    ];
+    return names[(weekday - 1).clamp(0, 6)];
+  }
+
+  bool hasStudyPlanForTask(TaskItem task) {
+    final targetCourse = task.courseName.trim().toLowerCase();
+    return studyPlans.any(
+      (p) => !p.isCompleted && p.courseName.trim().toLowerCase() == targetCourse,
+    );
+  }
+
+  int scheduleCountOnDate(DateTime date) {
+    final dayName = _weekdayNameId(date.weekday);
+    return schedules.where((s) {
+      if (s.date != null) {
+        return s.date!.year == date.year &&
+            s.date!.month == date.month &&
+            s.date!.day == date.day;
+      }
+      return s.day.toLowerCase() == dayName.toLowerCase();
+    }).length;
+  }
+
+  bool isTaskAtRisk(TaskItem task) {
+    if (task.status == TaskStatus.selesai) return false;
+    final remaining = task.deadline.difference(DateTime.now());
+    return remaining.inHours < 24;
+  }
+
+  String getTaskRiskReason(TaskItem task) {
+    final remaining = task.deadline.difference(DateTime.now());
+    if (remaining.isNegative) {
+      return 'Deadline sudah lewat • segera selesaikan!';
+    }
+
+    final timeStr = remaining.inHours >= 1
+        ? 'Sisa ${remaining.inHours} jam'
+        : 'Sisa ${remaining.inMinutes.clamp(1, 59)} menit';
+
+    final hasPlan = hasStudyPlanForTask(task);
+    final isBusyDay = scheduleCountOnDate(task.deadline) >= 2;
+
+    if (!hasPlan && isBusyDay) {
+      return '$timeStr • jadwal padat & belum ada rencana belajar';
+    } else if (!hasPlan) {
+      return '$timeStr • belum ada rencana belajar!';
+    } else if (isBusyDay) {
+      return '$timeStr • jadwal hari deadline padat';
+    }
+    return '$timeStr • deadline semakin dekat!';
   }
 
   // Helper methods for Study Plans & Timer Sessions (persisted to SQLite)

@@ -18,7 +18,9 @@ class TugasScreen extends StatefulWidget {
 
 class _TugasScreenState extends State<TugasScreen> {
   final MockData _mockData = MockData();
+  final TextEditingController _searchController = TextEditingController();
   String _activeFilter = 'Semua';
+  String _searchQuery = '';
 
   final List<String> _filters = [
     'Semua',
@@ -37,6 +39,7 @@ class _TugasScreenState extends State<TugasScreen> {
 
   @override
   void dispose() {
+    _searchController.dispose();
     _mockData.removeListener(_onDataChanged);
     super.dispose();
   }
@@ -47,13 +50,20 @@ class _TugasScreenState extends State<TugasScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Filter tasks based on active filter
+    // Filter tasks based on active filter and search query
     final filteredTasks = _mockData.tasks.where((t) {
+      final matchesSearch = _searchQuery.isEmpty ||
+          t.title.toLowerCase().contains(_searchQuery) ||
+          t.courseName.toLowerCase().contains(_searchQuery);
+      if (!matchesSearch) return false;
+
       if (_activeFilter == 'Semua') return true;
       if (_activeFilter == 'Prioritas Tinggi') return t.priority == TaskPriority.tinggi;
       if (_activeFilter == 'Prioritas Sedang') return t.priority == TaskPriority.sedang;
       if (_activeFilter == 'Prioritas Rendah') return t.priority == TaskPriority.rendah;
-      if (_activeFilter == 'Mendekati') return t.isRiskAlert || t.deadlineText.contains('Hari ini');
+      if (_activeFilter == 'Mendekati') {
+        return _mockData.isTaskAtRisk(t) || t.deadlineText.contains('Hari ini');
+      }
       if (_activeFilter == 'Selesai') return t.status == TaskStatus.selesai;
       return true;
     }).toList();
@@ -112,7 +122,38 @@ class _TugasScreenState extends State<TugasScreen> {
                       color: AppTheme.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
+                  // Search bar (FR-13)
+                  TextField(
+                    controller: _searchController,
+                    onChanged: (val) => setState(() => _searchQuery = val.trim().toLowerCase()),
+                    decoration: InputDecoration(
+                      hintText: 'Cari tugas atau mata kuliah...',
+                      hintStyle: const TextStyle(fontSize: 13, color: AppTheme.textMuted),
+                      prefixIcon: const Icon(Icons.search, size: 18, color: AppTheme.textMuted),
+                      suffixIcon: _searchQuery.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.close, size: 18, color: AppTheme.textMuted),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _searchQuery = '');
+                              },
+                            )
+                          : null,
+                      filled: true,
+                      fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: AppTheme.cardBorder),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: AppTheme.cardBorder),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   // Filter chips
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
