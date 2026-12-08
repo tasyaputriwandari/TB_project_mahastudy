@@ -1,8 +1,12 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../data/mock_data.dart';
 import '../../models/task_item.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/custom_button.dart';
+import 'form_tambah_tugas_screen.dart';
 
 class DetailTugasScreen extends StatefulWidget {
   final TaskItem task;
@@ -18,35 +22,137 @@ class DetailTugasScreen extends StatefulWidget {
 
 class _DetailTugasScreenState extends State<DetailTugasScreen> {
   final MockData _mockData = MockData();
+  final ImagePicker _picker = ImagePicker();
   late TaskItem _task;
   String? _uploadedFileName;
   String? _uploadedFileSize;
+  String? _uploadedFilePath;
   bool _isUploading = false;
+
+  static const int _maxFileBytes = 5 * 1024 * 1024; // Maks 5 MB (NFR-08)
 
   @override
   void initState() {
     super.initState();
     _task = widget.task;
-    _uploadedFileName = _task.proofFileName ?? 'Bukti_Statistika.jpg';
-    _uploadedFileSize = _task.proofFileSize ?? '1.2 MB • Foto dokumen';
+    _uploadedFileName = _task.proofFileName;
+    _uploadedFileSize = _task.proofFileSize;
+    _uploadedFilePath = _task.proofFilePath;
   }
 
-  void _simulatePickFile() {
+  void _showPickSourceSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Pilih Sumber Bukti Tugas',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: AppTheme.primaryLight,
+                    child: Icon(Icons.camera_alt_outlined, color: AppTheme.primary),
+                  ),
+                  title: const Text('Ambil Foto (Kamera)'),
+                  subtitle: const Text('Foto langsung hasil pengerjaan tugas'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _pickImage(ImageSource.camera);
+                  },
+                ),
+                ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: AppTheme.primaryLight,
+                    child: Icon(Icons.photo_library_outlined, color: AppTheme.primary),
+                  ),
+                  title: const Text('Pilih dari Galeri'),
+                  subtitle: const Text('Pilih foto atau screenshot (Maks. 5 MB)'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _pickImage(ImageSource.gallery);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
     setState(() => _isUploading = true);
-    Future.delayed(const Duration(milliseconds: 600), () {
+    try {
+      final XFile? picked = await _picker.pickImage(
+        source: source,
+        imageQuality: 85,
+      );
       if (!mounted) return;
+      if (picked == null) {
+        setState(() => _isUploading = false);
+        return;
+      }
+
+      final int bytes = await picked.length();
+      if (bytes > _maxFileBytes) {
+        setState(() => _isUploading = false);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Ukuran file melebihi batas maksimal 5 MB!'),
+            backgroundColor: AppTheme.danger,
+          ),
+        );
+        return;
+      }
+
+      final String sizeLabel = bytes >= 1024 * 1024
+          ? '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB'
+          : '${(bytes / 1024).toStringAsFixed(0)} KB';
+      final String sourceLabel =
+          source == ImageSource.camera ? 'Foto kamera' : 'Foto galeri';
+
       setState(() {
         _isUploading = false;
-        _uploadedFileName = 'Bukti_${_task.courseName.replaceAll(' ', '_')}.jpg';
-        _uploadedFileSize = '1.2 MB • Foto dokumen';
+        _uploadedFileName = picked.name;
+        _uploadedFileSize = '$sizeLabel • $sourceLabel';
+        _uploadedFilePath = picked.path;
       });
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('File bukti pengerjaan berhasil dipilih (1.2 MB)'),
+        SnackBar(
+          content: Text('Bukti "${picked.name}" berhasil dipilih ($sizeLabel)'),
           backgroundColor: AppTheme.primary,
         ),
       );
-    });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isUploading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Tidak dapat mengakses kamera/galeri. Pastikan izin akses diberikan.',
+          ),
+          backgroundColor: AppTheme.danger,
+        ),
+      );
+    }
   }
 
   void _submitProof() {
@@ -60,11 +166,19 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
       return;
     }
 
-    _mockData.markTaskComplete(_task.id, _uploadedFileName!, _uploadedFileSize!);
+    _mockData.markTaskComplete(
+      _task.id,
+      _uploadedFileName!,
+      _uploadedFileSize ?? '',
+      filePath: _uploadedFilePath,
+    );
     setState(() {
-      _task.status = TaskStatus.selesai;
-      _task.proofFileName = _uploadedFileName;
-      _task.proofFileSize = _uploadedFileSize;
+      _task = _task.copyWith(
+        status: TaskStatus.selesai,
+        proofFileName: _uploadedFileName,
+        proofFileSize: _uploadedFileSize,
+        proofFilePath: _uploadedFilePath,
+      );
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -79,6 +193,52 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
     });
   }
 
+  Future<void> _editTask() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FormTambahTugasScreen(existingTask: _task),
+      ),
+    );
+    if (!mounted) return;
+    final refreshed = _mockData.tasks.where((t) => t.id == _task.id);
+    if (refreshed.isNotEmpty) {
+      setState(() => _task = refreshed.first);
+    }
+  }
+
+  Future<void> _confirmDeleteTask() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus Tugas?'),
+        content: Text('Tugas "${_task.title}" akan dihapus secara permanen.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: TextButton.styleFrom(foregroundColor: AppTheme.danger),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      _mockData.deleteTask(_task.id);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tugas berhasil dihapus'),
+          backgroundColor: AppTheme.danger,
+        ),
+      );
+      Navigator.pop(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDone = _task.status == TaskStatus.selesai;
@@ -91,6 +251,19 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text('Detail Tugas'),
+        actions: [
+          if (!isDone)
+            IconButton(
+              icon: const Icon(Icons.edit_outlined, color: AppTheme.textPrimary),
+              tooltip: 'Edit Tugas',
+              onPressed: _editTask,
+            ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline, color: AppTheme.danger),
+            tooltip: 'Hapus Tugas',
+            onPressed: _confirmDeleteTask,
+          ),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -202,6 +375,48 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
                   ],
                 ),
               ),
+              if (!isDone) ...[
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppTheme.cardBorder),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Status Pengerjaan',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildStatusChip(
+                              label: 'Belum dikerjakan',
+                              status: TaskStatus.belum,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _buildStatusChip(
+                              label: 'Sedang dikerjakan',
+                              status: TaskStatus.proses,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 24),
               // Upload Section Title
               const Text(
@@ -223,7 +438,7 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
               const SizedBox(height: 14),
               // Upload Button / Card
               InkWell(
-                onTap: isDone ? null : _simulatePickFile,
+                onTap: isDone || _isUploading ? null : _showPickSourceSheet,
                 borderRadius: BorderRadius.circular(16),
                 child: Container(
                   width: double.infinity,
@@ -282,52 +497,79 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppTheme.cardBorder),
                   ),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppTheme.primaryLight,
+                      if (_uploadedFilePath != null && _uploadedFilePath!.isNotEmpty) ...[
+                        ClipRRect(
                           borderRadius: BorderRadius.circular(8),
+                          child: kIsWeb
+                              ? Image.network(
+                                  _uploadedFilePath!,
+                                  height: 160,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                )
+                              : Image.file(
+                                  File(_uploadedFilePath!),
+                                  height: 160,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                ),
                         ),
-                        child: const Icon(Icons.image_outlined, color: AppTheme.primary, size: 22),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _uploadedFileName!,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.textPrimary,
-                              ),
+                        const SizedBox(height: 10),
+                      ],
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppTheme.primaryLight,
+                              borderRadius: BorderRadius.circular(8),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              _uploadedFileSize ?? '1.2 MB',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: AppTheme.textSecondary,
-                              ),
+                            child: const Icon(Icons.image_outlined, color: AppTheme.primary, size: 22),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _uploadedFileName!,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  _uploadedFileSize ?? '',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppTheme.textSecondary,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                          if (!isDone)
+                            IconButton(
+                              icon: const Icon(Icons.close, size: 18, color: AppTheme.textMuted),
+                              onPressed: () {
+                                setState(() {
+                                  _uploadedFileName = null;
+                                  _uploadedFileSize = null;
+                                  _uploadedFilePath = null;
+                                });
+                              },
+                            )
+                          else
+                            const Icon(Icons.check_circle, size: 20, color: AppTheme.success),
+                        ],
                       ),
-                      if (!isDone)
-                        IconButton(
-                          icon: const Icon(Icons.close, size: 18, color: AppTheme.textMuted),
-                          onPressed: () {
-                            setState(() {
-                              _uploadedFileName = null;
-                              _uploadedFileSize = null;
-                            });
-                          },
-                        )
-                      else
-                        const Icon(Icons.check_circle, size: 20, color: AppTheme.success),
                     ],
                   ),
                 ),
@@ -338,13 +580,49 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
                 ),
               ],
               const SizedBox(height: 32),
-              // Submit Button
+              // Submit Button (FR-04: hanya aktif jika bukti foto sudah dipilih)
               PrimaryButton(
                 text: isDone ? 'Tugas Selesai Dikumpulkan' : 'Kirim Bukti & Tandai Selesai',
                 icon: isDone ? Icons.check_circle : Icons.send_rounded,
-                onPressed: isDone ? null : _submitProof,
+                onPressed: (isDone || _uploadedFileName == null) ? null : _submitProof,
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusChip({
+    required String label,
+    required TaskStatus status,
+  }) {
+    final isSelected = _task.status == status;
+    return InkWell(
+      onTap: () {
+        _mockData.updateTaskStatus(_task.id, status);
+        setState(() {
+          _task = _task.copyWith(status: status);
+        });
+      },
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? AppTheme.primaryLight : AppTheme.background,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isSelected ? AppTheme.primary : AppTheme.cardBorder,
+            width: isSelected ? 1.5 : 1,
+          ),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+            color: isSelected ? AppTheme.primary : AppTheme.textSecondary,
           ),
         ),
       ),

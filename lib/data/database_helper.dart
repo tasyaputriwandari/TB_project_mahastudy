@@ -5,6 +5,7 @@ import '../models/course.dart';
 import '../models/schedule_item.dart';
 import '../models/study_plan_item.dart';
 import '../models/study_session_log.dart';
+import '../models/task_item.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._internal();
@@ -36,7 +37,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -80,14 +81,17 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE tasks (
         id TEXT PRIMARY KEY,
+        courseId TEXT,
         title TEXT NOT NULL,
         courseName TEXT,
         deadline TEXT,
+        deadlineText TEXT,
         priority TEXT,
         status TEXT,
         description TEXT,
         proofFileName TEXT,
-        proofFileSize TEXT
+        proofFileSize TEXT,
+        proofFilePath TEXT
       )
     ''');
 
@@ -147,6 +151,19 @@ class DatabaseHelper {
           completedAt TEXT NOT NULL
         )
       ''');
+    }
+    if (oldVersion < 3) {
+      for (final alterSql in [
+        'ALTER TABLE tasks ADD COLUMN courseId TEXT',
+        'ALTER TABLE tasks ADD COLUMN deadlineText TEXT',
+        'ALTER TABLE tasks ADD COLUMN proofFilePath TEXT',
+      ]) {
+        try {
+          await db.execute(alterSql);
+        } catch (_) {
+          // Abaikan jika kolom sudah ada
+        }
+      }
     }
   }
 
@@ -508,5 +525,47 @@ class DatabaseHelper {
       session.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+  }
+
+  // ================= CRUD TUGAS (TASKS) =================
+  Future<List<TaskItem>> getTasks() async {
+    final db = await database;
+    if (db == null) return [];
+
+    final List<Map<String, dynamic>> maps = await db.query(
+      'tasks',
+      orderBy: 'deadline ASC',
+    );
+    return maps.map(TaskItem.fromMap).toList();
+  }
+
+  Future<int> insertTask(TaskItem task) async {
+    final db = await database;
+    if (db == null) return 0;
+
+    return await db.insert(
+      'tasks',
+      task.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<int> updateTask(TaskItem task) async {
+    final db = await database;
+    if (db == null) return 0;
+
+    return await db.update(
+      'tasks',
+      task.toMap(),
+      where: 'id = ?',
+      whereArgs: [task.id],
+    );
+  }
+
+  Future<int> deleteTask(String id) async {
+    final db = await database;
+    if (db == null) return 0;
+
+    return await db.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
 }

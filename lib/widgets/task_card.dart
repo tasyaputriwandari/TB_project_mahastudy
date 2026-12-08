@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/mock_data.dart';
 import '../models/task_item.dart';
 import '../theme/app_theme.dart';
 
@@ -18,8 +19,10 @@ class TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mockData = MockData();
     final isDone = task.status == TaskStatus.selesai;
-    final isRisk = task.isRiskAlert && !isDone;
+    final isRisk = mockData.isTaskAtRisk(task) && !isDone;
+    final riskReason = isRisk ? mockData.getTaskRiskReason(task) : '';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -133,9 +136,9 @@ class TaskCard extends StatelessWidget {
                                 ),
                               ),
                               if (isRisk) ...[
-                                const TextSpan(
-                                  text: ' • Sisa 8 jam & belum ada rencana belajar!',
-                                  style: TextStyle(
+                                TextSpan(
+                                  text: ' • $riskReason',
+                                  style: const TextStyle(
                                     fontSize: 11,
                                     color: AppTheme.danger,
                                   ),

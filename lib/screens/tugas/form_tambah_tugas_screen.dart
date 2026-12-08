@@ -5,7 +5,9 @@ import '../../theme/app_theme.dart';
 import '../../widgets/custom_text_field.dart';
 
 class FormTambahTugasScreen extends StatefulWidget {
-  const FormTambahTugasScreen({super.key});
+  final TaskItem? existingTask;
+
+  const FormTambahTugasScreen({super.key, this.existingTask});
 
   @override
   State<FormTambahTugasScreen> createState() => _FormTambahTugasScreenState();
@@ -24,9 +26,30 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
   String? _titleError;
   String? _deadlineError;
 
+  bool get _isEditing => widget.existingTask != null;
+
   @override
   void initState() {
     super.initState();
+    final existing = widget.existingTask;
+    if (existing != null) {
+      _titleController.text = existing.title;
+      _notesController.text = existing.notes;
+      _selectedDate = existing.deadline;
+      _selectedTime = TimeOfDay.fromDateTime(existing.deadline);
+      _selectedPriority = existing.priority;
+      final matchedCourse = _mockData.courses.where(
+        (c) => c.id == existing.courseId || c.name == existing.courseName,
+      );
+      if (matchedCourse.isNotEmpty) {
+        _selectedCourseId = matchedCourse.first.id;
+      } else if (_mockData.courses.isNotEmpty) {
+        _selectedCourseId = _mockData.courses.first.id;
+      }
+    } else if (_mockData.courses.isNotEmpty &&
+        !_mockData.courses.any((c) => c.id == _selectedCourseId)) {
+      _selectedCourseId = _mockData.courses.first.id;
+    }
     _titleController.addListener(_onTitleChanged);
   }
 
@@ -99,21 +122,41 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
       _selectedTime.minute,
     );
 
-    if (deadlineDateTime.isBefore(DateTime.now())) {
+    if (deadlineDateTime.isBefore(DateTime.now()) && !_isEditing) {
       setState(() => _deadlineError = 'Deadline tidak boleh di masa lalu!');
       isValid = false;
     }
 
     if (!isValid) return;
 
-    final course = _mockData.courses.firstWhere((c) => c.id == _selectedCourseId);
+    final course = _mockData.courses.firstWhere(
+      (c) => c.id == _selectedCourseId,
+      orElse: () => _mockData.courses.first,
+    );
+    final deadlineText =
+        '${_selectedDate.day}/${_selectedDate.month}, ${_selectedTime.format(context)}';
+
+    if (_isEditing) {
+      final updatedTask = widget.existingTask!.copyWith(
+        courseId: course.id,
+        courseName: course.name,
+        title: _titleController.text.trim(),
+        deadlineText: deadlineText,
+        deadline: deadlineDateTime,
+        priority: _selectedPriority,
+        notes: _notesController.text.trim(),
+      );
+      _mockData.updateTask(updatedTask);
+      _showSuccessDialog(updatedTask);
+      return;
+    }
 
     final newTask = TaskItem(
       id: 't_${DateTime.now().millisecondsSinceEpoch}',
       courseId: course.id,
       courseName: course.name,
       title: _titleController.text.trim(),
-      deadlineText: '${_selectedDate.day}/${_selectedDate.month}, ${_selectedTime.format(context)}',
+      deadlineText: deadlineText,
       deadline: deadlineDateTime,
       priority: _selectedPriority,
       status: TaskStatus.belum,
@@ -160,20 +203,24 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
-                    'Tugas Berhasil Ditambahkan!',
+                  Text(
+                    _isEditing
+                        ? 'Perubahan Tugas Tersimpan!'
+                        : 'Tugas Berhasil Ditambahkan!',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF172B4D),
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Tugas telah tersimpan ke dalam daftar tugas aktifmu.',
+                  Text(
+                    _isEditing
+                        ? 'Data tugas telah diperbarui di daftar tugasmu.'
+                        : 'Tugas telah tersimpan ke dalam daftar tugas aktifmu.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 12,
                       color: Color(0xFF64758D),
                       height: 1.4,
@@ -297,7 +344,7 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
           icon: const Icon(Icons.arrow_back, color: AppTheme.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text('Tambah Tugas'),
+        title: Text(_isEditing ? 'Edit Tugas' : 'Tambah Tugas'),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -461,7 +508,7 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
                   ),
                   onPressed: _saveTask,
                   child: Text(
-                    'Simpan Tugas',
+                    _isEditing ? 'Simpan Perubahan' : 'Simpan Tugas',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
