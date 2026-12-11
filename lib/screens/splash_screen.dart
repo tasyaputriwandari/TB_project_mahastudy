@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
+import '../routes/app_routes.dart';
 import '../theme/app_theme.dart';
+import '../utils/notification_service.dart';
 import 'auth/login_screen.dart';
 import 'main_navigation_screen.dart';
 
@@ -19,15 +21,22 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
     _timer = Timer(const Duration(seconds: 2), () {
-      if (mounted) {
-        final Widget destination = MockData().hasSavedSession
-            ? const MainNavigationScreen()
-            : const LoginScreen();
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => destination),
-        );
+      if (!mounted) return;
+      final notifService = NotificationService();
+      if (notifService.hasPendingInitialMessage) {
+        Navigator.pushReplacementNamed(context, AppRoutes.home);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          notifService.consumeInitialMessage();
+        });
+        return;
       }
+      final Widget destination = MockData().hasSavedSession
+          ? const MainNavigationScreen()
+          : const LoginScreen();
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => destination),
+      );
     });
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../data/mock_data.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/notification_service.dart';
@@ -464,6 +465,71 @@ class ProfilScreen extends StatelessWidget {
                         setModalState(() => service.enableStudyAlarms = v),
                   ),
                   const SizedBox(height: 10),
+                  // Status Firebase Cloud Messaging (FID untuk tes di Firebase Console)
+                  ValueListenableBuilder<String?>(
+                    valueListenable: service.installationId,
+                    builder: (context, fid, _) {
+                      return Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppTheme.cardBorder),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.cloud_done_outlined,
+                              size: 18,
+                              color: AppTheme.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Firebase Installation ID (FCM)',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.textPrimary,
+                                    ),
+                                  ),
+                                  Text(
+                                    fid ?? 'Tersedia saat dijalankan di Android',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      color: AppTheme.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (fid != null)
+                              TextButton(
+                                onPressed: () {
+                                  Clipboard.setData(ClipboardData(text: fid));
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('FID Firebase disalin!'),
+                                    ),
+                                  );
+                                },
+                                child: const Text(
+                                  'Salin',
+                                  style: TextStyle(fontSize: 11),
+                                ),
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 12),
                   const Text(
                     'Uji Kirim Notifikasi ke Status Bar HP:',
                     style: TextStyle(
