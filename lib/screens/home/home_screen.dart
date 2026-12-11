@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../data/mock_data.dart';
+import '../../models/schedule_item.dart';
+import '../../models/task_item.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/agenda_timeline_card.dart';
 import '../../widgets/deadline_risk_banner.dart';
@@ -213,84 +215,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppTheme.cardBorder),
                 ),
-                child: Column(
-                  children: [
-                    AgendaTimelineCard(
-                      time: '09:00',
-                      title: 'Statistika',
-                      subtitle: 'Kuliah • Ruang A.102',
-                      icon: Icons.school_outlined,
-                      onTap: () {
-                        final schedule = _mockData.schedules.firstWhere(
-                          (s) => s.id == 's1',
-                          orElse: () => _mockData.schedules.first,
-                        );
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => DetailJadwalScreen(schedule: schedule),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 12, color: AppTheme.cardBorder),
-                    AgendaTimelineCard(
-                      time: '13:00',
-                      title: 'Review presentasi',
-                      subtitle: 'Tugas • Interaksi Manusia Komputer',
-                      icon: Icons.assignment_outlined,
-                      onTap: () {
-                        final task = _mockData.tasks.firstWhere(
-                          (t) => t.id == 't2',
-                          orElse: () => _mockData.tasks.first,
-                        );
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => DetailTugasScreen(task: task),
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 12, color: AppTheme.cardBorder),
-                    AgendaTimelineCard(
-                      time: '16:00',
-                      title: 'Rapat BEM',
-                      subtitle: 'Kegiatan • Sekretariat BEM',
-                      icon: Icons.groups_outlined,
-                      onTap: () {
-                        final schedule = _mockData.schedules.firstWhere(
-                          (s) => s.id == 's6',
-                          orElse: () => _mockData.schedules.first,
-                        );
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => DetailJadwalScreen(schedule: schedule),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
+                child: _buildAgendaPreview(),
               ),
               const SizedBox(height: 20),
               // Deadline Risk Alert Banner (Hero Feature 2)
-              DeadlineRiskBanner(
-                title: 'Laporan praktikum Statistika',
-                deadlineText: 'Hari ini, 20:00',
-                statusText: 'Belum selesai',
-                onTap: () {
-                  final task = _mockData.tasks.firstWhere((t) => t.id == 't1');
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => DetailTugasScreen(task: task),
-                    ),
-                  );
-                },
-                onScheduleStudy: () => widget.onNavigateTab(3),
-              ),
+              _buildRiskBanner(),
               const SizedBox(height: 20),
               // Weekly Productivity Recap Banner (Hero Feature 3 - FR-21)
               WeeklyProductivityRecapCard(
@@ -520,6 +449,154 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildAgendaPreview() {
+    final List<AgendaEntry> entries = [];
+
+    for (final s in _mockData.schedules) {
+      IconData icon = Icons.school_outlined;
+      Color color = AppTheme.primary;
+      String subtitle = '${s.day} • ${s.room}';
+      AgendaFilter category = AgendaFilter.kuliah;
+
+      if (s.type == ScheduleType.ujian) {
+        icon = Icons.assignment_late_outlined;
+        color = const Color(0xFFEA580C);
+        subtitle = '${s.dateFormatted ?? s.day} • ${s.room}';
+        category = AgendaFilter.ujian;
+      } else if (s.type == ScheduleType.organisasi) {
+        icon = Icons.groups_outlined;
+        color = const Color(0xFF7C3AED);
+        subtitle = '${s.organizer ?? "Kegiatan"} • ${s.room}';
+        category = AgendaFilter.organisasi;
+      }
+
+      entries.add(
+        AgendaEntry(
+          id: s.id,
+          time: s.time.split('-').first.trim(),
+          title: s.title,
+          subtitle: subtitle,
+          icon: icon,
+          color: color,
+          category: category,
+          scheduleItem: s,
+        ),
+      );
+    }
+
+    for (final t in _mockData.tasks.where((t) => t.status != TaskStatus.selesai)) {
+      entries.add(
+        AgendaEntry(
+          id: t.id,
+          time: t.deadlineText.contains(',')
+              ? t.deadlineText.split(',').last.trim()
+              : '23:59',
+          title: t.title,
+          subtitle: 'Tugas • ${t.courseName}',
+          icon: Icons.assignment_outlined,
+          color: const Color(0xFF10B981),
+          category: AgendaFilter.tugas,
+          taskItem: t,
+        ),
+      );
+    }
+
+    for (final sp in _mockData.studyPlans.where((sp) => !sp.isCompleted)) {
+      entries.add(
+        AgendaEntry(
+          id: sp.id,
+          time: sp.scheduledTime.contains(',')
+              ? sp.scheduledTime.split(',').last.trim()
+              : '19:30',
+          title: 'Belajar: ${sp.topic}',
+          subtitle: '${sp.courseName} • ${sp.durationMinutes} Menit',
+          icon: Icons.timer_outlined,
+          color: const Color(0xFF0284C7),
+          category: AgendaFilter.belajar,
+        ),
+      );
+    }
+
+    entries.sort((a, b) => a.time.compareTo(b.time));
+    final preview = entries.take(3).toList();
+
+    if (preview.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Center(
+          child: Text(
+            'Belum ada agenda terjadwal.',
+            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        for (int i = 0; i < preview.length; i++) ...[
+          if (i > 0) const Divider(height: 12, color: AppTheme.cardBorder),
+          AgendaTimelineCard(
+            time: preview[i].time,
+            title: preview[i].title,
+            subtitle: preview[i].subtitle,
+            icon: preview[i].icon,
+            onTap: () {
+              final item = preview[i];
+              if (item.scheduleItem != null) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => DetailJadwalScreen(schedule: item.scheduleItem!),
+                  ),
+                );
+              } else if (item.taskItem != null) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => DetailTugasScreen(task: item.taskItem!),
+                  ),
+                );
+              } else {
+                widget.onNavigateTab(3);
+              }
+            },
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildRiskBanner() {
+    final atRiskTasks = _mockData.tasks
+        .where((t) => t.status != TaskStatus.selesai && t.isRiskAlert)
+        .toList();
+
+    if (atRiskTasks.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final riskTask = atRiskTasks.first;
+    final statusLabel = riskTask.status == TaskStatus.proses
+        ? 'Sedang dikerjakan'
+        : 'Belum selesai';
+
+    return DeadlineRiskBanner(
+      title: riskTask.title,
+      deadlineText: riskTask.deadlineText,
+      statusText: statusLabel,
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => DetailTugasScreen(task: riskTask),
+          ),
+        );
+      },
+      onScheduleStudy: () => widget.onNavigateTab(3),
     );
   }
 }
