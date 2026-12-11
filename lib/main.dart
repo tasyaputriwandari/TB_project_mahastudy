@@ -1,11 +1,16 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart';
 
-import 'screens/splash_screen.dart';
-import 'theme/app_theme.dart';
 import 'data/mock_data.dart';
+import 'firebase_options.dart';
+import 'routes/app_routes.dart';
+import 'theme/app_theme.dart';
 import 'utils/notification_service.dart';
+
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,12 +21,23 @@ void main() async {
     ),
   );
 
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    } catch (e) {
+      debugPrint('Firebase init error: $e');
+    }
+  }
+
   final mockData = MockData();
   final notifService = NotificationService();
 
   await mockData.initSession();
   await mockData.initDatabase();
-  await notifService.init();
+  await notifService.init(navigatorKey: navigatorKey);
 
   mockData.onScheduleSaved = (schedule) {
     notifService.scheduleClassReminderHMinus1(schedule);
@@ -44,8 +60,11 @@ class MahastudyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Mahastudy',
       debugShowCheckedModeBanner: false,
+      navigatorKey: navigatorKey,
       theme: AppTheme.lightTheme,
-      home: const SplashScreen(),
+      initialRoute: AppRoutes.splash,
+      onGenerateRoute: AppRoutes.onGenerateRoute,
+      onUnknownRoute: AppRoutes.onUnknownRoute,
       builder: (context, child) {
         if (!kIsWeb) return child ?? const SizedBox.shrink();
 
