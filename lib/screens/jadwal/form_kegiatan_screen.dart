@@ -127,6 +127,13 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
       return;
     }
 
+    final startMinutes = _startTime.hour * 60 + _startTime.minute;
+    final endMinutes = _endTime.hour * 60 + _endTime.minute;
+    if (endMinutes <= startMinutes) {
+      setState(() => _errorMessage = 'Jam selesai kegiatan harus lebih besar dari jam mulai.');
+      return;
+    }
+
     final formattedTime = '${_formatTime(_startTime)} - ${_formatTime(_endTime)}';
     const dayNames = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
     final dayName = dayNames[_selectedDate.weekday - 1];

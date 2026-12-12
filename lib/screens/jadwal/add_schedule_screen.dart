@@ -104,6 +104,13 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
 
     String? foundConflict;
 
+    if (newEnd <= newStart) {
+      setState(() {
+        _conflictMessage = 'Jam selesai harus lebih besar dari jam mulai.';
+      });
+      return;
+    }
+
     for (final item in existing) {
       // Don't conflict with itself when in edit mode
       if (widget.scheduleToEdit != null && item.id == widget.scheduleToEdit!.id) {
@@ -151,7 +158,12 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
 
   bool get _isLocationFilled {
     if (_isMapLocationSelected) return true;
-    return _mapsLinkController.text.trim().isNotEmpty;
+    final link = _mapsLinkController.text.trim();
+    if (link.isEmpty) return false;
+    if (widget.isEditing && link == (widget.scheduleToEdit?.locationDetail ?? '').trim()) {
+      return true;
+    }
+    return link.startsWith('http://') || link.startsWith('https://');
   }
 
   bool get _canSave {
@@ -693,9 +705,20 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                         ),
 
                       const SizedBox(height: 6),
-                      const Text(
-                        'Wajib diisi. Pilih titik di peta atau tempel link.',
-                        style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+                      Text(
+                        !_isMapLocationSelected &&
+                                _mapsLinkController.text.trim().isNotEmpty &&
+                                !_isLocationFilled
+                            ? 'Format link tidak valid. Harus diawali http:// atau https://'
+                            : 'Wajib diisi. Pilih titik di peta atau tempel link.',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: !_isMapLocationSelected &&
+                                  _mapsLinkController.text.trim().isNotEmpty &&
+                                  !_isLocationFilled
+                              ? AppTheme.danger
+                              : AppTheme.textSecondary,
+                        ),
                       ),
                     ],
                   ),
