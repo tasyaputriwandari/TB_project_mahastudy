@@ -268,12 +268,15 @@ class MockData extends ChangeNotifier {
   Future<void> updateCurrentUser({
     required String name,
     required String major,
+    String? photoPath,
+    bool clearPhoto = false,
   }) async {
     final updated = UserModel(
       id: currentUser.id,
       name: name.trim(),
       email: currentUser.email,
       major: major.trim(),
+      photoPath: clearPhoto ? null : (photoPath ?? currentUser.photoPath),
     );
     final idx = _registeredUsers.indexWhere(
       (acc) => acc.user.email.toLowerCase() == currentUser.email.toLowerCase(),
