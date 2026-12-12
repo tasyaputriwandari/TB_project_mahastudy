@@ -3,6 +3,8 @@ import '../../data/mock_data.dart';
 import '../../models/schedule_item.dart';
 import '../../theme/app_theme.dart';
 import 'add_schedule_screen.dart';
+import 'form_kegiatan_screen.dart';
+import 'form_ujian_screen.dart';
 import 'modal_peta_lokasi.dart';
 
 class DetailJadwalScreen extends StatefulWidget {
@@ -49,14 +51,21 @@ class _DetailJadwalScreenState extends State<DetailJadwalScreen> {
   }
 
   Future<void> _handleEdit() async {
+    Widget targetScreen;
+    if (_currentSchedule.type == ScheduleType.ujian) {
+      targetScreen = FormUjianScreen(examToEdit: _currentSchedule);
+    } else if (_currentSchedule.type == ScheduleType.organisasi) {
+      targetScreen = FormKegiatanScreen(activityToEdit: _currentSchedule);
+    } else {
+      targetScreen = AddScheduleScreen(
+        scheduleToEdit: _currentSchedule,
+        existingSchedules: MockData().schedules,
+      );
+    }
+
     final result = await Navigator.push<dynamic>(
       context,
-      MaterialPageRoute(
-        builder: (_) => AddScheduleScreen(
-          scheduleToEdit: _currentSchedule,
-          existingSchedules: MockData().schedules,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => targetScreen),
     );
 
     if (!mounted || result == null) return;

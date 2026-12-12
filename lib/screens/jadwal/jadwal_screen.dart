@@ -22,7 +22,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
   ScheduleType _selectedType = ScheduleType.kuliah;
   String _selectedDay = 'Selasa';
 
-  final List<String> _days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+  final List<String> _days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
   @override
   void initState() {
@@ -178,33 +178,38 @@ class _JadwalScreenState extends State<JadwalScreen> {
                   if (_selectedType == ScheduleType.kuliah) ...[
                     const SizedBox(height: 14),
                     // Day Selector chips
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: _days.map((day) {
-                        final isSelected = day == _selectedDay;
-                        return InkWell(
-                          onTap: () => setState(() => _selectedDay = day),
-                          borderRadius: BorderRadius.circular(10),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: isSelected ? AppTheme.primary : Colors.white,
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: _days.map((day) {
+                          final isSelected = day == _selectedDay;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: InkWell(
+                              onTap: () => setState(() => _selectedDay = day),
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: isSelected ? AppTheme.primary : AppTheme.cardBorder,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: isSelected ? AppTheme.primary : Colors.white,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: isSelected ? AppTheme.primary : AppTheme.cardBorder,
+                                  ),
+                                ),
+                                child: Text(
+                                  day,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                    color: isSelected ? Colors.white : AppTheme.textPrimary,
+                                  ),
+                                ),
                               ),
                             ),
-                            child: Text(
-                              day,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                color: isSelected ? Colors.white : AppTheme.textPrimary,
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
+                          );
+                        }).toList(),
+                      ),
                     ),
                   ],
                 ],

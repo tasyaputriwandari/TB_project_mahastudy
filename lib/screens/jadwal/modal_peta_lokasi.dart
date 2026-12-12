@@ -404,6 +404,23 @@ class _ModalPetaLokasiState extends State<ModalPetaLokasi> {
   }
 
   Future<void> _openGoogleMaps() async {
+    final detail = widget.locationDetail.trim();
+    final urlMatch = RegExp(r'https?://\S+').firstMatch(detail);
+    if (urlMatch != null) {
+      final pastedUri = Uri.tryParse(urlMatch.group(0)!);
+      if (pastedUri != null) {
+        try {
+          await launchUrl(pastedUri, mode: LaunchMode.externalApplication);
+          return;
+        } catch (_) {
+          try {
+            await launchUrl(pastedUri, mode: LaunchMode.platformDefault);
+            return;
+          } catch (_) {}
+        }
+      }
+    }
+
     final query = Uri.encodeComponent('Fakultas Teknologi Informasi Universitas Andalas ${widget.roomName}');
     final googleMapsAppUrl = Uri.parse('geo:-0.91444,100.45889?q=$query');
     final webUrl = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');

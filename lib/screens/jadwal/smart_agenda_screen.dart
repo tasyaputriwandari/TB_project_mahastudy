@@ -42,6 +42,12 @@ class SmartAgendaScreen extends StatefulWidget {
 class _SmartAgendaScreenState extends State<SmartAgendaScreen> {
   final MockData _mockData = MockData();
   AgendaFilter _selectedFilter = AgendaFilter.semua;
+  bool _onlyToday = false;
+
+  String get _todayName {
+    const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    return days[(DateTime.now().weekday - 1).clamp(0, 6)];
+  }
 
   @override
   void initState() {
@@ -106,8 +112,8 @@ class _SmartAgendaScreenState extends State<SmartAgendaScreen> {
       }
     }
 
-    // 2. Tasks
-    for (final t in _mockData.tasks) {
+    // 2. Tasks (active only)
+    for (final t in _mockData.tasks.where((t) => t.status != TaskStatus.selesai)) {
       list.add(
         AgendaEntry(
           id: t.id,
@@ -171,6 +177,13 @@ class _SmartAgendaScreenState extends State<SmartAgendaScreen> {
   Widget build(BuildContext context) {
     final allEntries = _buildAgendaEntries();
     final filtered = allEntries.where((e) {
+      if (_onlyToday) {
+        final sub = e.subtitle.toLowerCase();
+        final matchesToday = sub.contains(_todayName.toLowerCase()) ||
+            sub.contains('hari ini') ||
+            (e.taskItem?.deadlineText.toLowerCase().contains('hari ini') ?? false);
+        if (!matchesToday) return false;
+      }
       if (_selectedFilter == AgendaFilter.semua) return true;
       return e.category == _selectedFilter;
     }).toList();
@@ -228,6 +241,28 @@ class _SmartAgendaScreenState extends State<SmartAgendaScreen> {
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF172C46),
+                          ),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () => setState(() => _onlyToday = !_onlyToday),
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: _onlyToday ? AppTheme.primary : Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: _onlyToday ? AppTheme.primary : AppTheme.cardBorder,
+                            ),
+                          ),
+                          child: Text(
+                            'Hari Ini ($_todayName)',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: _onlyToday ? Colors.white : AppTheme.textSecondary,
+                            ),
                           ),
                         ),
                       ),

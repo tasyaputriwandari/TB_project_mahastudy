@@ -55,7 +55,7 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
               _mockData.deleteCourse(course.id);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('🗑️ Mata kuliah ${course.name} berhasil dihapus.'),
+                  content: Text('Mata kuliah ${course.name} berhasil dihapus.'),
                   backgroundColor: AppTheme.danger,
                 ),
               );
