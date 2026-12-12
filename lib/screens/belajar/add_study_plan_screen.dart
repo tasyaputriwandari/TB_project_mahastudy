@@ -26,6 +26,7 @@ class _AddStudyPlanScreenState extends State<AddStudyPlanScreen> {
   TimeOfDay _startTime = const TimeOfDay(hour: 19, minute: 0);
   TimeOfDay _endTime = const TimeOfDay(hour: 20, minute: 0);
   String? _dateError;
+  String? _timeError;
 
   DateTime _tomorrow() {
     final now = DateTime.now();
@@ -74,7 +75,34 @@ class _AddStudyPlanScreenState extends State<AddStudyPlanScreen> {
     setState(() {
       _selectedDate = DateTime(picked.year, picked.month, picked.day);
       _dateError = null;
+      _timeError = _validateTimeRange();
     });
+  }
+
+  String? _validateTimeRange() {
+    final now = DateTime.now();
+    final startDateTime = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+      _startTime.hour,
+      _startTime.minute,
+    );
+    final isToday = _selectedDate.year == now.year &&
+        _selectedDate.month == now.month &&
+        _selectedDate.day == now.day;
+
+    if (isToday && startDateTime.isBefore(now)) {
+      return 'Waktu mulai tidak boleh sebelum jam sekarang';
+    }
+
+    final startMinutes = _startTime.hour * 60 + _startTime.minute;
+    final endMinutes = _endTime.hour * 60 + _endTime.minute;
+    if (endMinutes <= startMinutes) {
+      return 'Waktu selesai harus lebih akhir dari waktu mulai';
+    }
+
+    return null;
   }
 
   // INPUT/EVENT: pilih waktu mulai lalu waktu selesai melalui picker native.
@@ -91,20 +119,23 @@ class _AddStudyPlanScreenState extends State<AddStudyPlanScreen> {
     setState(() {
       _startTime = start;
       _endTime = end;
+      _timeError = _validateTimeRange();
     });
   }
 
-  // VALIDATION: seluruh isian wajib dan tanggal harus hari ini atau setelahnya.
+  // VALIDATION: seluruh isian wajib, tanggal >= hari ini, dan jam valid.
   void _save() {
     final fieldsValid = _formKey.currentState!.validate();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final dateValid = !_selectedDate.isBefore(today);
+    final timeError = _validateTimeRange();
 
     setState(() {
       _dateError = dateValid ? null : 'Tanggal tidak boleh di masa lalu';
+      _timeError = timeError;
     });
-    if (!fieldsValid || !dateValid) return;
+    if (!fieldsValid || !dateValid || timeError != null) return;
 
     final plan = StudyPlan(
       course: _courseController.text.trim(),
@@ -189,6 +220,7 @@ class _AddStudyPlanScreenState extends State<AddStudyPlanScreen> {
         onTap: _pickTime,
         child: InputDecorator(
           decoration: _inputDecoration().copyWith(
+            errorText: _timeError,
             suffixIcon: const Icon(Icons.schedule_outlined, color: _muted),
           ),
           child: Text(
