@@ -265,6 +265,57 @@ class MockData extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateCurrentUser({
+    required String name,
+    required String major,
+  }) async {
+    final updated = UserModel(
+      id: currentUser.id,
+      name: name.trim(),
+      email: currentUser.email,
+      major: major.trim(),
+    );
+    final idx = _registeredUsers.indexWhere(
+      (acc) => acc.user.email.toLowerCase() == currentUser.email.toLowerCase(),
+    );
+    if (idx != -1) {
+      _registeredUsers[idx] = MockUserAccount(
+        user: updated,
+        password: _registeredUsers[idx].password,
+      );
+      await SessionHelper.saveRegisteredAccounts(
+        _registeredUsers.map((a) => a.toMap()).toList(),
+      );
+    }
+    currentUser = updated;
+    await SessionHelper.saveLoginSession(updated);
+    notifyListeners();
+  }
+
+  Future<String?> updateCurrentPassword({
+    required String oldPassword,
+    required String newPassword,
+  }) async {
+    final idx = _registeredUsers.indexWhere(
+      (acc) => acc.user.email.toLowerCase() == currentUser.email.toLowerCase(),
+    );
+    if (idx == -1) {
+      return 'Akun tidak ditemukan.';
+    }
+    if (_registeredUsers[idx].password != oldPassword) {
+      return 'Kata sandi lama tidak sesuai.';
+    }
+    _registeredUsers[idx] = MockUserAccount(
+      user: _registeredUsers[idx].user,
+      password: newPassword,
+    );
+    await SessionHelper.saveRegisteredAccounts(
+      _registeredUsers.map((a) => a.toMap()).toList(),
+    );
+    notifyListeners();
+    return null;
+  }
+
   UserModel currentUser = const UserModel(
     id: 'u1',
     name: 'Nadia',

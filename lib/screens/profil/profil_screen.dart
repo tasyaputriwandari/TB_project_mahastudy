@@ -224,7 +224,7 @@ class ProfilScreen extends StatelessWidget {
                             icon: Icons.person_outline_rounded,
                             title: 'Edit Profil',
                             subtitle: 'Ubah nama dan informasi studi',
-                            onTap: () {},
+                            onTap: () => _showEditProfileDialog(context),
                           ),
                           const Divider(height: 1, color: AppTheme.cardBorder),
                           _buildMenuItem(
@@ -247,14 +247,14 @@ class ProfilScreen extends StatelessWidget {
                             icon: Icons.lock_outline_rounded,
                             title: 'Keamanan & Kata Sandi',
                             subtitle: 'Perbarui sandi akun',
-                            onTap: () {},
+                            onTap: () => _showChangePasswordDialog(context),
                           ),
                           const Divider(height: 1, color: AppTheme.cardBorder),
                           _buildMenuItem(
                             icon: Icons.help_outline_rounded,
                             title: 'Bantuan & FAQ',
                             subtitle: 'Panduan penggunaan Mahastudy',
-                            onTap: () {},
+                            onTap: () => _showHelpFaqSheet(context),
                           ),
                         ],
                       ),
@@ -697,9 +697,279 @@ class ProfilScreen extends StatelessWidget {
               backgroundColor: AppTheme.danger,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Keluar'),
+              child: const Text('Keluar'),
+            ),
+          ],
+        ),
+      );
+  }
+
+  void _showEditProfileDialog(BuildContext context) {
+    final mockData = MockData();
+    final nameController = TextEditingController(text: mockData.currentUser.name);
+    final majorController = TextEditingController(text: mockData.currentUser.major);
+    String? errorText;
+
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Edit Profil'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Nama Lengkap',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: majorController,
+                decoration: const InputDecoration(
+                  labelText: 'Program Studi',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              if (errorText != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  errorText!,
+                  style: const TextStyle(color: AppTheme.danger, fontSize: 12),
+                ),
+              ],
+            ],
           ),
-        ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final name = nameController.text.trim();
+                final major = majorController.text.trim();
+                if (name.isEmpty || major.isEmpty) {
+                  setDialogState(() {
+                    errorText = 'Nama dan Program Studi wajib diisi.';
+                  });
+                  return;
+                }
+                await mockData.updateCurrentUser(name: name, major: major);
+                if (!ctx.mounted) return;
+                Navigator.pop(ctx);
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Profil berhasil diperbarui.'),
+                    backgroundColor: AppTheme.success,
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primary,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Simpan'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showChangePasswordDialog(BuildContext context) {
+    final oldController = TextEditingController();
+    final newController = TextEditingController();
+    final confirmController = TextEditingController();
+    String? errorText;
+
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Keamanan & Kata Sandi'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: oldController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Kata Sandi Lama',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: newController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Kata Sandi Baru (min. 6 karakter)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: confirmController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Konfirmasi Sandi Baru',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                if (errorText != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    errorText!,
+                    style: const TextStyle(color: AppTheme.danger, fontSize: 12),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final oldPass = oldController.text;
+                final newPass = newController.text;
+                final confirmPass = confirmController.text;
+                if (oldPass.isEmpty || newPass.isEmpty || confirmPass.isEmpty) {
+                  setDialogState(() {
+                    errorText = 'Semua kolom kata sandi wajib diisi.';
+                  });
+                  return;
+                }
+                if (newPass.length < 6) {
+                  setDialogState(() {
+                    errorText = 'Kata sandi baru minimal 6 karakter.';
+                  });
+                  return;
+                }
+                if (newPass != confirmPass) {
+                  setDialogState(() {
+                    errorText = 'Konfirmasi kata sandi tidak cocok.';
+                  });
+                  return;
+                }
+                final err = await MockData().updateCurrentPassword(
+                  oldPassword: oldPass,
+                  newPassword: newPass,
+                );
+                if (err != null) {
+                  setDialogState(() => errorText = err);
+                  return;
+                }
+                if (!ctx.mounted) return;
+                Navigator.pop(ctx);
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Kata sandi berhasil diperbarui.'),
+                    backgroundColor: AppTheme.success,
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primary,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Perbarui'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showHelpFaqSheet(BuildContext context) {
+    final faqs = const [
+      (
+        'Bagaimana cara mendeteksi jadwal bentrok?',
+        'Saat menambah atau mengedit jadwal kuliah di tab Jadwal, sistem otomatis memeriksa hari dan jam yang bertabrakan lalu menampilkan peringatan merah.'
+      ),
+      (
+        'Bagaimana cara membuka lokasi gedung di Google Maps?',
+        'Buka detail jadwal kuliah lalu tekan Lihat Peta / Lokasi Ruang Kelas, kemudian pilih Buka di Google Maps.'
+      ),
+      (
+        'Bagaimana cara upload bukti tugas?',
+        'Buka tab Tugas, pilih salah satu tugas, lalu gunakan tombol Kamera atau Galeri pada bagian Lampiran Bukti.'
+      ),
+      (
+        'Apakah data tetap tersimpan jika aplikasi ditutup?',
+        'Ya. Seluruh jadwal, mata kuliah, tugas, dan rencana belajar tersimpan secara lokal di perangkat menggunakan database SQLite.'
+      ),
+    ];
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Bantuan & FAQ Mahastudy',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ...faqs.map(
+              (item) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.$1,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      item.$2,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(ctx),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primary,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Tutup'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
