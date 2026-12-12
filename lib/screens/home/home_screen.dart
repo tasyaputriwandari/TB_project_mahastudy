@@ -6,7 +6,6 @@ import '../../theme/app_theme.dart';
 import '../../widgets/agenda_timeline_card.dart';
 import '../../widgets/deadline_risk_banner.dart';
 import '../../widgets/quick_action_card.dart';
-import '../../widgets/stat_badge.dart';
 import '../../widgets/weekly_productivity_recap_card.dart';
 import '../belajar/weekly_recap_screen.dart';
 import '../tugas/detail_tugas_screen.dart';
@@ -149,32 +148,102 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-              // Greeting Section
-              Text(
-                'Halo, ${_mockData.currentUser.name}',
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
+              const SizedBox(height: 16),
+              // Gradient Hero Greeting & Summary Card
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF2563EB), Color(0xFF4F46E5)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.primary.withValues(alpha: 0.24),
+                      blurRadius: 18,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Halo, ${_mockData.currentUser.name}',
+                                style: const TextStyle(
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                'Selasa, 13 Oktober 2026',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white.withValues(alpha: 0.88),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Text(
+                            'Aktif',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildHeroStat(
+                            '${_mockData.schedules.where((s) => s.type == ScheduleType.kuliah).length}',
+                            'Kelas',
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _buildHeroStat(
+                            '${_mockData.tasks.where((t) => t.status != TaskStatus.selesai).length}',
+                            'Tugas',
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _buildHeroStat(
+                            '${_mockData.schedules.where((s) => s.type == ScheduleType.organisasi).length}',
+                            'Kegiatan',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 2),
-              const Text(
-                'Selasa, 13 Oktober 2026',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppTheme.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 20),
-              // Daily summary card
-              const StatSummaryCard(
-                classCount: 1,
-                taskCount: 2,
-                activityCount: 1,
-              ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               // Smart Daily Agenda Section (Hero Feature 1)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -597,6 +666,38 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       },
       onScheduleStudy: () => widget.onNavigateTab(3),
+    );
+  }
+
+  Widget _buildHeroStat(String count, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            count,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              color: Colors.white.withValues(alpha: 0.92),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

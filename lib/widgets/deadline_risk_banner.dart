@@ -22,11 +22,11 @@ class DeadlineRiskBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF7F7), // Soft reddish surface
-        borderRadius: BorderRadius.circular(16),
+        color: AppTheme.dangerLight,
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: AppTheme.danger.withValues(alpha: 0.3),
-          width: 1.2,
+          color: AppTheme.danger,
+          width: 1.5,
         ),
       ),
       child: Column(
@@ -35,26 +35,32 @@ class DeadlineRiskBanner extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Deadline terdekat',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondary,
-                ),
+              const Row(
+                children: [
+                  Icon(Icons.warning_amber_rounded, size: 15, color: Color(0xFF991B1B)),
+                  SizedBox(width: 5),
+                  Text(
+                    'Deadline terdekat',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF991B1B),
+                    ),
+                  ),
+                ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppTheme.dangerLight,
+                  color: AppTheme.danger,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Text(
                   'Berisiko telat',
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.danger,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -71,7 +77,7 @@ class DeadlineRiskBanner extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
+                    color: Color(0xFF7F1D1D),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -79,31 +85,39 @@ class DeadlineRiskBanner extends StatelessWidget {
                   '$deadlineText • $statusText',
                   style: const TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: AppTheme.danger,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFB91C1C),
                   ),
                 ),
               ],
             ),
           ),
           if (onScheduleStudy != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             InkWell(
               onTap: onScheduleStudy,
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.add, size: 14, color: AppTheme.primary),
-                  SizedBox(width: 4),
-                  Text(
-                    'Jadwalkan Belajar',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primary,
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(
+                  color: AppTheme.primary,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.add, size: 14, color: Colors.white),
+                    SizedBox(width: 4),
+                    Text(
+                      'Jadwalkan Belajar',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],

@@ -161,13 +161,13 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFFEFF6FF) : Colors.transparent,
+                color: isSelected ? AppTheme.primary : Colors.transparent,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Icon(
                 isSelected ? activeIcon : outlineIcon,
                 size: 22,
-                color: isSelected ? AppTheme.primary : AppTheme.textSecondary,
+                color: isSelected ? Colors.white : AppTheme.textSecondary,
               ),
             ),
             const SizedBox(height: 2),
