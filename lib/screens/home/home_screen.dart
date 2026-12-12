@@ -642,7 +642,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildRiskBanner() {
     final atRiskTasks = _mockData.tasks
-        .where((t) => t.status != TaskStatus.selesai && t.isRiskAlert)
+        .where(
+          (t) =>
+              t.status != TaskStatus.selesai &&
+              (t.isRiskAlert || _mockData.isTaskAtRisk(t)),
+        )
         .toList();
 
     if (atRiskTasks.isEmpty) {
