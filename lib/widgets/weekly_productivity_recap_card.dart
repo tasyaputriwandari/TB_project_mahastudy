@@ -57,11 +57,11 @@ class WeeklyProductivityRecapCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppTheme.cardBorder),
+          border: Border.all(color: const Color(0xFF10B981), width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.025),
-              blurRadius: 10,
+              color: const Color(0xFF10B981).withValues(alpha: 0.08),
+              blurRadius: 12,
               offset: const Offset(0, 4),
             ),
           ],
@@ -76,15 +76,15 @@ class WeeklyProductivityRecapCard extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(6),
+                      padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
-                        color: AppTheme.primaryLight,
-                        borderRadius: BorderRadius.circular(8),
+                        color: AppTheme.success,
+                        borderRadius: BorderRadius.circular(9),
                       ),
                       child: const Icon(
                         Icons.insights_rounded,
                         size: 16,
-                        color: AppTheme.primary,
+                        color: Colors.white,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -98,22 +98,31 @@ class WeeklyProductivityRecapCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const Row(
-                  children: [
-                    Text(
-                      'Detail',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.primary,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppTheme.success,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Detail',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
                       ),
-                    ),
-                    Icon(
-                      Icons.chevron_right,
-                      size: 16,
-                      color: AppTheme.primary,
-                    ),
-                  ],
+                      SizedBox(width: 2),
+                      Icon(
+                        Icons.chevron_right,
+                        size: 14,
+                        color: Colors.white,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

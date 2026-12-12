@@ -613,6 +613,7 @@ class _HomeScreenState extends State<HomeScreen> {
             title: preview[i].title,
             subtitle: preview[i].subtitle,
             icon: preview[i].icon,
+            badgeColor: preview[i].color,
             onTap: () {
               final item = preview[i];
               if (item.scheduleItem != null) {

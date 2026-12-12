@@ -6,6 +6,7 @@ class AgendaTimelineCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final IconData icon;
+  final Color? badgeColor;
   final VoidCallback? onTap;
 
   const AgendaTimelineCard({
@@ -14,6 +15,7 @@ class AgendaTimelineCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.icon,
+    this.badgeColor,
     this.onTap,
   });
 
@@ -34,23 +36,23 @@ class AgendaTimelineCard extends StatelessWidget {
                 time,
                 style: const TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondary,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textPrimary,
                 ),
               ),
             ),
             const SizedBox(width: 8),
-            // Circular icon avatar
+            // Solid colored icon badge
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppTheme.primaryLight,
+                color: badgeColor ?? AppTheme.primary,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 icon,
                 size: 18,
-                color: AppTheme.primary,
+                color: Colors.white,
               ),
             ),
             const SizedBox(width: 12),
