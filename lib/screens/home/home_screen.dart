@@ -698,7 +698,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               );
             },
-            onScheduleStudy: () => widget.onNavigateTab(3),
+            onScheduleStudy: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DetailTugasScreen(task: atRiskTasks[i]),
+                ),
+              );
+            },
           ),
         ],
       ],
