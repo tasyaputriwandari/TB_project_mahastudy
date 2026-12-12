@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../data/mock_data.dart';
 import '../../models/schedule_item.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/location_picker_section.dart';
 
 class FormKegiatanScreen extends StatefulWidget {
   final ScheduleItem? activityToEdit;
@@ -23,6 +24,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
   DateTime _selectedDate = DateTime.now().add(const Duration(days: 2));
   TimeOfDay _startTime = const TimeOfDay(hour: 16, minute: 0);
   TimeOfDay _endTime = const TimeOfDay(hour: 17, minute: 30);
+  late String _locationDetail;
   String? _errorMessage;
 
   @override
@@ -34,6 +36,9 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
       _organizerController = TextEditingController(text: a.organizer ?? 'BEM FTI');
       _locationController = TextEditingController(text: a.room);
       _notesController = TextEditingController(text: a.notes ?? '');
+      _locationDetail = a.locationDetail.isNotEmpty
+          ? a.locationDetail
+          : 'Titik Peta: Gedung A - Kampus Utama';
       if (a.date != null) _selectedDate = a.date!;
 
       final parts = a.time.replaceAll('–', '-').split('-');
@@ -54,6 +59,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
       _organizerController = TextEditingController(text: 'BEM FTI');
       _locationController = TextEditingController(text: 'Sekretariat BEM');
       _notesController = TextEditingController();
+      _locationDetail = 'Titik Peta: Gedung A - Kampus Utama';
     }
   }
 
@@ -134,9 +140,37 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
       return;
     }
 
+    if (!_locationDetail.startsWith('Titik Peta:') &&
+        !_locationDetail.startsWith('http://') &&
+        !_locationDetail.startsWith('https://')) {
+      setState(() => _errorMessage = 'Format link Google Maps harus diawali http:// atau https://.');
+      return;
+    }
+
     final formattedTime = '${_formatTime(_startTime)} - ${_formatTime(_endTime)}';
     const dayNames = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
     final dayName = dayNames[_selectedDate.weekday - 1];
+
+    for (final s in MockData().schedules) {
+      if (widget.isEditing && s.id == widget.activityToEdit!.id) continue;
+
+      if (s.type == ScheduleType.organisasi) {
+        final sameDay = s.date != null
+            ? (s.date!.year == _selectedDate.year &&
+                s.date!.month == _selectedDate.month &&
+                s.date!.day == _selectedDate.day)
+            : s.day.toLowerCase() == dayName.toLowerCase();
+        if (sameDay && _hasTimeOverlap(s.time, startMinutes, endMinutes)) {
+          setState(() => _errorMessage = 'Bentrok dengan kegiatan ${s.title} pada jam ${s.time}.');
+          return;
+        }
+      } else if (s.type == ScheduleType.kuliah &&
+          s.day.toLowerCase() == dayName.toLowerCase() &&
+          _hasTimeOverlap(s.time, startMinutes, endMinutes)) {
+        setState(() => _errorMessage = 'Peringatan: Anda memiliki jadwal kuliah ${s.title} pada hari $dayName (${s.time}).');
+        return;
+      }
+    }
 
     final item = ScheduleItem(
       id: widget.isEditing ? widget.activityToEdit!.id : 'org_${DateTime.now().millisecondsSinceEpoch}',
@@ -145,7 +179,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
       time: formattedTime,
       day: dayName,
       room: location,
-      locationDetail: 'Gedung Pusat Kegiatan Mahasiswa Lt. 1',
+      locationDetail: _locationDetail,
       type: ScheduleType.organisasi,
       date: _selectedDate,
       dateFormatted: _formatDate(_selectedDate),
@@ -433,6 +467,13 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
                       ),
                       const SizedBox(height: 14),
 
+                      LocationPickerSection(
+                        label: 'Lokasi Peta / Link Google Maps',
+                        initialLocationDetail: _locationDetail,
+                        onLocationChanged: (val) => _locationDetail = val,
+                      ),
+                      const SizedBox(height: 14),
+
                       // Catatan (Opsional)
                       const Text(
                         'Catatan / Agenda (Opsional)',
@@ -471,6 +512,17 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
         ),
       ),
     );
+  }
+
+  bool _hasTimeOverlap(String timeRange, int newStart, int newEnd) {
+    final parts = timeRange.replaceAll('–', '-').split('-');
+    if (parts.length != 2) return false;
+    final sp = parts[0].trim().split(':');
+    final ep = parts[1].trim().split(':');
+    if (sp.length != 2 || ep.length != 2) return false;
+    final es = (int.tryParse(sp[0]) ?? 0) * 60 + (int.tryParse(sp[1]) ?? 0);
+    final ee = (int.tryParse(ep[0]) ?? 0) * 60 + (int.tryParse(ep[1]) ?? 0);
+    return newStart < ee && newEnd > es;
   }
 
   InputDecoration _buildInputDecoration({Widget? suffixIcon, String? hintText}) {

@@ -93,26 +93,9 @@ class _ModalPetaLokasiState extends State<ModalPetaLokasi> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
 
-            // Map Area / State Views
-            Expanded(
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppTheme.cardBorder),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: _buildStateContent(),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // Room Info Card
+            // Room Info Card (moved to top, without confusing fake campus diagram)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Container(
@@ -171,11 +154,29 @@ class _ModalPetaLokasiState extends State<ModalPetaLokasi> {
             ),
             const SizedBox(height: 14),
 
-            // Action button
+            // Primary Action button right at the top below Room Info
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: _buildBottomButton(),
             ),
+            if (_currentState != MapLocationState.adaLokasi) ...[
+              const SizedBox(height: 16),
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppTheme.cardBorder),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: _buildStateContent(),
+                  ),
+                ),
+              ),
+            ] else
+              const Spacer(),
             const SizedBox(height: 20),
           ],
         ),

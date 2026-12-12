@@ -155,20 +155,6 @@ class TaskCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (isRisk && onScheduleStudy != null) ...[
-                          const SizedBox(height: 8),
-                          InkWell(
-                            onTap: onScheduleStudy,
-                            child: const Text(
-                              '+ Jadwalkan Belajar',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.primary,
-                              ),
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),

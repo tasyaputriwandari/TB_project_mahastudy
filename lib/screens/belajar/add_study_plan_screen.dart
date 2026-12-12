@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../data/mock_data.dart';
 import '../../models/study_plan_model.dart';
 
 class AddStudyPlanScreen extends StatefulWidget {
@@ -306,15 +307,39 @@ class _AddStudyPlanScreenState extends State<AddStudyPlanScreen> {
                     ),
                     const SizedBox(height: 22),
                     _fieldLabel('Mata Kuliah'),
-                    TextFormField(
-                      key: const Key('study-plan-course'),
-                      controller: _courseController,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: _inputDecoration(hint: 'Nama mata kuliah'),
-                      validator: (value) =>
-                          value == null || value.trim().isEmpty
-                          ? 'Mata kuliah wajib diisi'
-                          : null,
+                    ListenableBuilder(
+                      listenable: MockData(),
+                      builder: (context, _) {
+                        final availableCourses = MockData().availableCourseNames;
+                        if (_courseController.text.trim().isNotEmpty &&
+                            !availableCourses.contains(_courseController.text.trim())) {
+                          availableCourses.add(_courseController.text.trim());
+                        }
+                        final currentVal = _courseController.text.trim().isNotEmpty
+                            ? _courseController.text.trim()
+                            : (availableCourses.isNotEmpty ? availableCourses.first : null);
+                        if (currentVal != null && _courseController.text.trim().isEmpty) {
+                          _courseController.text = currentVal;
+                        }
+                        return DropdownButtonFormField<String>(
+                          key: const Key('study-plan-course'),
+                          initialValue: currentVal,
+                          isExpanded: true,
+                          decoration: _inputDecoration(hint: 'Pilih mata kuliah'),
+                          items: availableCourses
+                              .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                              .toList(),
+                          onChanged: (val) {
+                            if (val != null) {
+                              setState(() => _courseController.text = val);
+                            }
+                          },
+                          validator: (value) =>
+                              value == null || value.trim().isEmpty
+                              ? 'Mata kuliah wajib dipilih'
+                              : null,
+                        );
+                      },
                     ),
                     const SizedBox(height: 18),
                     _dateField(),

@@ -492,40 +492,71 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
                   ),
                 ),
               ),
-              // File Preview Card (if file uploaded)
+              // File Preview Card (clickable to view full-screen proof photo)
               if (_uploadedFileName != null) ...[
                 const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.cardBorder),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (_uploadedFilePath != null && _uploadedFilePath!.isNotEmpty) ...[
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: kIsWeb
-                              ? Image.network(
-                                  _uploadedFilePath!,
-                                  height: 160,
-                                  width: double.infinity,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                                )
-                              : Image.file(
-                                  File(_uploadedFilePath!),
-                                  height: 160,
-                                  width: double.infinity,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                InkWell(
+                  onTap: (_uploadedFilePath != null && _uploadedFilePath!.isNotEmpty)
+                      ? _showFullProofPreview
+                      : null,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppTheme.cardBorder),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (_uploadedFilePath != null && _uploadedFilePath!.isNotEmpty) ...[
+                          Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: kIsWeb
+                                    ? Image.network(
+                                        _uploadedFilePath!,
+                                        height: 160,
+                                        width: double.infinity,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                                      )
+                                    : Image.file(
+                                        File(_uploadedFilePath!),
+                                        height: 160,
+                                        width: double.infinity,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                                      ),
+                              ),
+                              Positioned(
+                                right: 8,
+                                bottom: 8,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.6),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.zoom_in_rounded, color: Colors.white, size: 14),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        'Ketuk untuk lihat',
+                                        style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                        ),
-                        const SizedBox(height: 10),
-                      ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                        ],
                       Row(
                         children: [
                           Container(
@@ -578,6 +609,7 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
                     ],
                   ),
                 ),
+                ),
                 const SizedBox(height: 8),
                 const Text(
                   'Pastikan bukti terlihat jelas sebelum dikirim.',
@@ -593,6 +625,39 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  void _showFullProofPreview() {
+    final path = _uploadedFilePath;
+    if (path == null || path.isEmpty) return;
+    showDialog<void>(
+      context: context,
+      builder: (dialogCtx) => Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: const EdgeInsets.all(16),
+        child: Stack(
+          children: [
+            InteractiveViewer(
+              minScale: 0.8,
+              maxScale: 4.0,
+              child: Center(
+                child: kIsWeb
+                    ? Image.network(path, fit: BoxFit.contain)
+                    : Image.file(File(path), fit: BoxFit.contain),
+              ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton(
+                icon: const Icon(Icons.close, color: Colors.white, size: 28),
+                onPressed: () => Navigator.pop(dialogCtx),
+              ),
+            ),
+          ],
         ),
       ),
     );

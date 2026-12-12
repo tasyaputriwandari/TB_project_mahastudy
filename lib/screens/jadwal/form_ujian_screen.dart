@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../data/mock_data.dart';
 import '../../models/schedule_item.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/location_picker_section.dart';
 
 class FormUjianScreen extends StatefulWidget {
   final ScheduleItem? examToEdit;
@@ -23,6 +24,7 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
   TimeOfDay _endTime = const TimeOfDay(hour: 10, minute: 0);
   late final TextEditingController _roomController;
   late final TextEditingController _notesController;
+  late String _locationDetail;
   String? _errorMessage;
 
   final List<String> _examTypes = ['UTS', 'UAS', 'Kuis', 'Responsi'];
@@ -37,6 +39,9 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
       if (e.date != null) _selectedDate = e.date!;
       _roomController = TextEditingController(text: e.room);
       _notesController = TextEditingController(text: e.notes ?? '');
+      _locationDetail = e.locationDetail.isNotEmpty
+          ? e.locationDetail
+          : 'Titik Peta: Gedung A - Kampus Utama';
 
       final parts = e.time.replaceAll('–', '-').split('-');
       if (parts.length == 2) {
@@ -54,6 +59,7 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
     } else {
       _roomController = TextEditingController(text: 'Ruang B.201');
       _notesController = TextEditingController(text: 'Wajib membawa kartu ujian dan kalkulator.');
+      _locationDetail = 'Titik Peta: Gedung A - Kampus Utama';
     }
   }
 
@@ -139,9 +145,45 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
       return;
     }
 
+    if (!_locationDetail.startsWith('Titik Peta:') &&
+        !_locationDetail.startsWith('http://') &&
+        !_locationDetail.startsWith('https://')) {
+      setState(() => _errorMessage = 'Format link Google Maps harus diawali http:// atau https://.');
+      return;
+    }
+
     final formattedTime = '${_formatTime(_startTime)} - ${_formatTime(_endTime)}';
     const dayNames = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
     final dayName = dayNames[_selectedDate.weekday - 1];
+    final targetCourse = (_selectedCourse ?? '').trim();
+
+    for (final s in MockData().schedules) {
+      if (widget.isEditing && s.id == widget.examToEdit!.id) continue;
+
+      if (s.type == ScheduleType.ujian) {
+        final existingCourse = s.title
+            .replaceAll(RegExp(r'^(UTS|UAS|Kuis|Responsi)\s+'), '')
+            .trim();
+        if (existingCourse.toLowerCase() == targetCourse.toLowerCase()) {
+          setState(() => _errorMessage = 'Mata kuliah $targetCourse sudah memiliki jadwal ujian (maksimal 1 ujian per mata kuliah).');
+          return;
+        }
+        final sameDay = s.date != null
+            ? (s.date!.year == _selectedDate.year &&
+                s.date!.month == _selectedDate.month &&
+                s.date!.day == _selectedDate.day)
+            : s.day.toLowerCase() == dayName.toLowerCase();
+        if (sameDay && _hasTimeOverlap(s.time, startMinutes, endMinutes)) {
+          setState(() => _errorMessage = 'Jam ujian bentrok dengan ${s.title} (${s.time}).');
+          return;
+        }
+      } else if (s.type == ScheduleType.kuliah &&
+          s.day.toLowerCase() == dayName.toLowerCase() &&
+          _hasTimeOverlap(s.time, startMinutes, endMinutes)) {
+        setState(() => _errorMessage = 'Bentrok dengan jadwal kuliah ${s.title} ($dayName ${s.time}).');
+        return;
+      }
+    }
 
     final title = '$_selectedExamType $_selectedCourse';
     final examItem = ScheduleItem(
@@ -151,7 +193,7 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
       time: formattedTime,
       day: dayName,
       room: room,
-      locationDetail: 'Lantai 2, Sayap Timur',
+      locationDetail: _locationDetail,
       type: ScheduleType.ujian,
       date: _selectedDate,
       dateFormatted: _formatDate(_selectedDate),
@@ -218,11 +260,47 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
     );
   }
 
+  bool _hasTimeOverlap(String timeRange, int newStart, int newEnd) {
+    final parts = timeRange.replaceAll('–', '-').split('-');
+    if (parts.length != 2) return false;
+    final sp = parts[0].trim().split(':');
+    final ep = parts[1].trim().split(':');
+    if (sp.length != 2 || ep.length != 2) return false;
+    final es = (int.tryParse(sp[0]) ?? 0) * 60 + (int.tryParse(sp[1]) ?? 0);
+    final ee = (int.tryParse(ep[0]) ?? 0) * 60 + (int.tryParse(ep[1]) ?? 0);
+    return newStart < ee && newEnd > es;
+  }
+
+  void _confirmDeleteExam() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: const Text('Hapus Jadwal Ujian'),
+        content: Text('Apakah Anda yakin ingin menghapus jadwal "${widget.examToEdit!.title}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(dialogCtx);
+              Navigator.pop(context, {'deleted': true, 'id': widget.examToEdit!.id});
+            },
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.danger),
+            child: const Text('Ya, Hapus'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final availableCourses = MockData().courses.map((c) => c.name).toList();
-    if (_selectedCourse != null && !availableCourses.contains(_selectedCourse)) {
-      availableCourses.add(_selectedCourse!);
+    final availableCourses = MockData().availableCourseNames;
+    if (availableCourses.isNotEmpty &&
+        (_selectedCourse == null || !availableCourses.contains(_selectedCourse))) {
+      _selectedCourse = availableCourses.first;
     }
 
     return Scaffold(
@@ -472,6 +550,13 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
                       ),
                       const SizedBox(height: 14),
 
+                      LocationPickerSection(
+                        label: 'Lokasi Peta / Link Google Maps',
+                        initialLocationDetail: _locationDetail,
+                        onLocationChanged: (val) => _locationDetail = val,
+                      ),
+                      const SizedBox(height: 14),
+
                       // Catatan Ujian (Opsional)
                       const Text(
                         'Catatan Ujian (Opsional)',
@@ -501,6 +586,25 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
                           ),
                         ),
                       ),
+                      if (widget.isEditing) ...[
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 46,
+                          child: OutlinedButton.icon(
+                            onPressed: _confirmDeleteExam,
+                            icon: const Icon(Icons.delete_outline, color: AppTheme.danger, size: 18),
+                            label: const Text(
+                              'Hapus Jadwal Ujian',
+                              style: TextStyle(color: AppTheme.danger, fontWeight: FontWeight.bold),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: AppTheme.danger),
+                              shape: const StadiumBorder(),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
