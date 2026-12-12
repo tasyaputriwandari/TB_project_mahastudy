@@ -113,7 +113,8 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
       if (bytes > _maxFileBytes) {
         setState(() => _isUploading = false);
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
+        if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Ukuran file melebihi batas maksimal 5 MB!'),
             backgroundColor: AppTheme.danger,
@@ -135,6 +136,7 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
         _uploadedFilePath = picked.path;
       });
 
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Bukti "${picked.name}" berhasil dipilih ($sizeLabel)'),
@@ -144,6 +146,7 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isUploading = false);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -157,6 +160,7 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
 
   void _submitProof() {
     if (_uploadedFileName == null) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Harap unggah bukti pengerjaan terlebih dahulu!'),
@@ -229,6 +233,7 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
 
     if (confirm == true && mounted) {
       _mockData.deleteTask(_task.id);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Tugas berhasil dihapus'),
@@ -509,14 +514,14 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
                                   height: 160,
                                   width: double.infinity,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                                 )
                               : Image.file(
                                   File(_uploadedFilePath!),
                                   height: 160,
                                   width: double.infinity,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                                 ),
                         ),
                         const SizedBox(height: 10),
