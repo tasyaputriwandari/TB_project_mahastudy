@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../data/mock_data.dart';
 import '../../models/schedule_item.dart';
 import '../../theme/app_theme.dart';
@@ -23,7 +24,7 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _courseController = TextEditingController();
   final TextEditingController _roomController = TextEditingController(text: 'Lab Komputer 2');
-  final TextEditingController _mapsLinkController = TextEditingController(text: 'maps.app.goo.gl/kampusA');
+  final TextEditingController _mapsLinkController = TextEditingController(text: 'https://maps.app.goo.gl/kampusA');
 
   String _selectedDay = 'Senin';
   ScheduleType _selectedType = ScheduleType.kuliah;
@@ -31,6 +32,7 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
   TimeOfDay _endTime = const TimeOfDay(hour: 14, minute: 40);
 
   bool _isMapLocationSelected = false;
+  String _selectedMapPoint = 'Gedung A - Kampus Utama';
   String? _conflictMessage;
 
   final List<String> _dayOptions = [
@@ -54,7 +56,11 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
 
       if (s.locationDetail.startsWith('Titik Peta:')) {
         _isMapLocationSelected = true;
-        _mapsLinkController.text = 'maps.app.goo.gl/kampusA';
+        final savedPoint = s.locationDetail.replaceFirst('Titik Peta:', '').trim();
+        if (savedPoint.isNotEmpty) {
+          _selectedMapPoint = savedPoint;
+        }
+        _mapsLinkController.text = 'https://maps.app.goo.gl/kampusA';
       } else {
         _isMapLocationSelected = false;
         _mapsLinkController.text = s.locationDetail;
@@ -178,7 +184,7 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
 
     final formattedTime = '${_formatTime(_startTime)} - ${_formatTime(_endTime)}';
     final locationDetail = _isMapLocationSelected
-        ? 'Titik Peta: Kampus Utama'
+        ? 'Titik Peta: $_selectedMapPoint'
         : _mapsLinkController.text.trim();
 
     final courseName = _courseController.text.trim();
@@ -605,7 +611,10 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                           children: [
                             Expanded(
                               child: InkWell(
-                                onTap: () => setState(() => _isMapLocationSelected = true),
+                                onTap: () {
+                                  setState(() => _isMapLocationSelected = true);
+                                  _showMapPointPicker();
+                                },
                                 borderRadius: BorderRadius.circular(100),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(vertical: 8),
@@ -683,24 +692,54 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                           onChanged: (_) => setState(() {}),
                         )
                       else
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppTheme.primaryLight,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppTheme.primary.withValues(alpha: 0.5)),
-                          ),
-                          child: const Row(
-                            children: [
-                              Icon(Icons.map_rounded, color: AppTheme.primary, size: 22),
-                              SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  'Titik kampus utama terpilih (Gedung A)',
-                                  style: TextStyle(fontSize: 12, color: AppTheme.primaryDark, fontWeight: FontWeight.w500),
+                        InkWell(
+                          onTap: _showMapPointPicker,
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppTheme.primaryLight,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AppTheme.primary.withValues(alpha: 0.5)),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.map_rounded, color: AppTheme.primary, size: 22),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Titik terpilih: $_selectedMapPoint',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: AppTheme.primaryDark,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      const Text(
+                                        'Ketuk untuk ubah gedung atau cari di Google Maps',
+                                        style: TextStyle(fontSize: 11, color: AppTheme.primary),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                                TextButton(
+                                  onPressed: () => _launchGoogleMapsSearch(_selectedMapPoint),
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    minimumSize: Size.zero,
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: const Text(
+                                    'Cari Maps',
+                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
 
@@ -835,6 +874,155 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: AppTheme.primary, width: 1.5),
+      ),
+    );
+  }
+
+  Future<void> _launchGoogleMapsSearch(String place) async {
+    final queryText = place.trim().isEmpty
+        ? 'Universitas Andalas'
+        : 'Universitas Andalas ${place.trim()}';
+    final encoded = Uri.encodeComponent(queryText);
+    final googleMapsAppUrl = Uri.parse('geo:-0.91444,100.45889?q=$encoded');
+    final webUrl = Uri.parse('https://www.google.com/maps/search/?api=1&query=$encoded');
+
+    try {
+      if (await canLaunchUrl(googleMapsAppUrl)) {
+        await launchUrl(googleMapsAppUrl, mode: LaunchMode.externalApplication);
+      } else {
+        await launchUrl(webUrl, mode: LaunchMode.externalApplication);
+      }
+    } catch (_) {
+      try {
+        await launchUrl(webUrl, mode: LaunchMode.platformDefault);
+      } catch (err) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Tidak dapat membuka Google Maps: $err'),
+            backgroundColor: AppTheme.danger,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showMapPointPicker() {
+    final controller = TextEditingController(text: _selectedMapPoint);
+    const buildings = [
+      'Gedung A',
+      'Gedung B',
+      'Gedung C',
+      'Gedung D',
+      'Gedung E',
+      'Gedung F',
+      'Gedung G',
+      'Gedung H',
+      'Gedung I / FTI',
+      'Lab Komputer',
+    ];
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            16,
+            20,
+            MediaQuery.of(ctx).viewInsets.bottom + 24,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Pilih Titik / Gedung Kampus',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Pilih gedung atau ketik nama lokasi, lalu cari langsung di Google Maps.',
+                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: controller,
+                  decoration: InputDecoration(
+                    labelText: 'Nama Gedung / Lokasi',
+                    hintText: 'Contoh: Gedung H',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    prefixIcon: const Icon(Icons.search_rounded),
+                  ),
+                  onChanged: (_) => setSheetState(() {}),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: buildings.map((b) {
+                    final selected = controller.text.trim().toLowerCase() == b.toLowerCase();
+                    return ChoiceChip(
+                      label: Text(b, style: const TextStyle(fontSize: 12)),
+                      selected: selected,
+                      selectedColor: AppTheme.primaryLight,
+                      onSelected: (_) {
+                        setSheetState(() => controller.text = b);
+                      },
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _launchGoogleMapsSearch(controller.text),
+                        icon: const Icon(Icons.map_outlined, size: 18),
+                        label: const Text('Cari di Maps'),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          final value = controller.text.trim();
+                          if (value.isEmpty) return;
+                          setState(() {
+                            _selectedMapPoint = value;
+                            _isMapLocationSelected = true;
+                          });
+                          Navigator.pop(ctx);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.primary,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        child: const Text('Pilih Titik Ini'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

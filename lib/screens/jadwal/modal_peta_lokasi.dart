@@ -421,7 +421,10 @@ class _ModalPetaLokasiState extends State<ModalPetaLokasi> {
       }
     }
 
-    final query = Uri.encodeComponent('Fakultas Teknologi Informasi Universitas Andalas ${widget.roomName}');
+    final placeHint = detail.startsWith('Titik Peta:')
+        ? detail.replaceFirst('Titik Peta:', '').trim()
+        : widget.roomName;
+    final query = Uri.encodeComponent('Universitas Andalas $placeHint ${widget.roomName}');
     final googleMapsAppUrl = Uri.parse('geo:-0.91444,100.45889?q=$query');
     final webUrl = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
 
