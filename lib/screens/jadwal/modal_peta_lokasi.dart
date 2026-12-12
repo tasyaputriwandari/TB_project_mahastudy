@@ -421,12 +421,19 @@ class _ModalPetaLokasiState extends State<ModalPetaLokasi> {
       }
     }
 
+    final coordMatch = RegExp(r'\((-?\d+\.\d+),\s*(-?\d+\.\d+)\)').firstMatch(detail);
+    final lat = coordMatch?.group(1) ?? '-0.91444';
+    final lng = coordMatch?.group(2) ?? '100.45889';
     final placeHint = detail.startsWith('Titik Peta:')
-        ? detail.replaceFirst('Titik Peta:', '').trim()
+        ? detail.replaceFirst('Titik Peta:', '').replaceAll(RegExp(r'\([^)]*\)'), '').trim()
         : widget.roomName;
     final query = Uri.encodeComponent('Universitas Andalas $placeHint ${widget.roomName}');
-    final googleMapsAppUrl = Uri.parse('geo:-0.91444,100.45889?q=$query');
-    final webUrl = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
+    final googleMapsAppUrl = coordMatch != null
+        ? Uri.parse('geo:$lat,$lng?q=$lat,$lng($query)')
+        : Uri.parse('geo:$lat,$lng?q=$query');
+    final webUrl = coordMatch != null
+        ? Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng')
+        : Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
 
     try {
       if (await canLaunchUrl(googleMapsAppUrl)) {

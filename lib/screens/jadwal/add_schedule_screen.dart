@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../data/mock_data.dart';
 import '../../models/schedule_item.dart';
@@ -33,6 +35,8 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
 
   bool _isMapLocationSelected = false;
   String _selectedMapPoint = 'Gedung A - Kampus Utama';
+  LatLng _pickedLatLng = const LatLng(-0.91444, 100.45889);
+  bool _hasCustomPin = false;
   String? _conflictMessage;
 
   final List<String> _dayOptions = [
@@ -183,8 +187,11 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
     if (!_canSave) return;
 
     final formattedTime = '${_formatTime(_startTime)} - ${_formatTime(_endTime)}';
+    final coordSuffix = _hasCustomPin
+        ? ' (${_pickedLatLng.latitude.toStringAsFixed(5)}, ${_pickedLatLng.longitude.toStringAsFixed(5)})'
+        : '';
     final locationDetail = _isMapLocationSelected
-        ? 'Titik Peta: $_selectedMapPoint'
+        ? 'Titik Peta: $_selectedMapPoint$coordSuffix'
         : _mapsLinkController.text.trim();
 
     final courseName = _courseController.text.trim();
@@ -909,6 +916,9 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
 
   void _showMapPointPicker() {
     final controller = TextEditingController(text: _selectedMapPoint);
+    LatLng tempLatLng = _pickedLatLng;
+    bool tempCustomPin = _hasCustomPin;
+    final mapController = MapController();
     const buildings = [
       'Gedung A',
       'Gedung B',
@@ -952,8 +962,54 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Pilih gedung atau ketik nama lokasi, lalu cari langsung di Google Maps.',
+                  'Ketuk peta untuk menandai titik koordinat sendiri, atau pilih shortcut gedung di bawah.',
                   style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                ),
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    height: 210,
+                    width: double.infinity,
+                    child: FlutterMap(
+                      mapController: mapController,
+                      options: MapOptions(
+                        initialCenter: tempLatLng,
+                        initialZoom: 16.5,
+                        onTap: (_, point) {
+                          setSheetState(() {
+                            tempLatLng = point;
+                            tempCustomPin = true;
+                          });
+                        },
+                      ),
+                      children: [
+                        TileLayer(
+                          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          userAgentPackageName: 'com.example.mahastudy',
+                        ),
+                        MarkerLayer(
+                          markers: [
+                            Marker(
+                              point: tempLatLng,
+                              width: 40,
+                              height: 40,
+                              child: const Icon(
+                                Icons.location_pin,
+                                color: Color(0xFFDC2626),
+                                size: 38,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Pin: ${tempLatLng.latitude.toStringAsFixed(5)}, ${tempLatLng.longitude.toStringAsFixed(5)} (ketuk peta untuk pindah pin)',
+                  style: const TextStyle(fontSize: 11, color: AppTheme.primary, fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -1005,6 +1061,8 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                           if (value.isEmpty) return;
                           setState(() {
                             _selectedMapPoint = value;
+                            _pickedLatLng = tempLatLng;
+                            _hasCustomPin = tempCustomPin;
                             _isMapLocationSelected = true;
                           });
                           Navigator.pop(ctx);
