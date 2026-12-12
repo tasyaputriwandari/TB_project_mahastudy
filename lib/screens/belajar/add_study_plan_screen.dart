@@ -93,13 +93,13 @@ class _AddStudyPlanScreenState extends State<AddStudyPlanScreen> {
         _selectedDate.day == now.day;
 
     if (isToday && startDateTime.isBefore(now)) {
-      return 'Waktu mulai tidak boleh sebelum jam sekarang';
+      return 'Waktu mulai sudah terlewat';
     }
 
     final startMinutes = _startTime.hour * 60 + _startTime.minute;
     final endMinutes = _endTime.hour * 60 + _endTime.minute;
     if (endMinutes <= startMinutes) {
-      return 'Waktu selesai harus lebih akhir dari waktu mulai';
+      return 'Waktu selesai harus setelah waktu mulai';
     }
 
     return null;
