@@ -369,6 +369,7 @@ class ProfilScreen extends StatelessWidget {
     final service = NotificationService();
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -376,9 +377,10 @@ class ProfilScreen extends StatelessWidget {
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-              child: Column(
+            return SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -604,7 +606,8 @@ class ProfilScreen extends StatelessWidget {
                   ),
                 ],
               ),
-            );
+            ),
+          );
           },
         );
       },
