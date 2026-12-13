@@ -40,13 +40,18 @@ class _BelajarScreenState extends State<BelajarScreen> {
   }
 
   Future<void> _startTimerForPlan(StudyPlanItem plan) async {
-    final defaultMinutes = plan.timerDefaultMinutes;
-    final chosenMinutes = await showPomodoroSelectorSheet(
-      context,
-      currentMinutes: defaultMinutes,
-    );
-    if (!mounted) return;
-    final minutes = chosenMinutes ?? defaultMinutes;
+    final int minutes;
+    if (plan.hasPartialProgress) {
+      minutes = plan.remainingMinutes;
+    } else {
+      final defaultMinutes = plan.timerDefaultMinutes;
+      final chosenMinutes = await showPomodoroSelectorSheet(
+        context,
+        currentMinutes: defaultMinutes,
+      );
+      if (!mounted || chosenMinutes == null) return;
+      minutes = chosenMinutes;
+    }
 
     final completed = await Navigator.push<int>(
       context,
