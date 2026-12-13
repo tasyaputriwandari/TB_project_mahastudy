@@ -103,8 +103,8 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
 
   Future<void> _handleStartTimer() async {
     final int minutes;
-    if (_currentPlan.hasPartialProgress) {
-      minutes = _currentPlan.remainingMinutes;
+    if (_currentPlan.hasPartialProgress || _currentPlan.durationMinutes < 25) {
+      minutes = _currentPlan.timerDefaultMinutes;
     } else {
       final defaultMinutes = _currentPlan.timerDefaultMinutes;
       final chosenMinutes = await showPomodoroSelectorSheet(
