@@ -227,7 +227,7 @@ class _BelajarScreenState extends State<BelajarScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Top Brand
+
                   Row(
                     children: [
                       Container(
@@ -252,7 +252,7 @@ class _BelajarScreenState extends State<BelajarScreen> {
                         ),
                       ),
                       const Spacer(),
-                      // Shortcut ke Weekly Productivity Recap (FR-21)
+
                       IconButton(
                         tooltip: 'Weekly Recap',
                         icon: const Icon(Icons.insights_rounded, color: AppTheme.primary),
@@ -284,7 +284,6 @@ class _BelajarScreenState extends State<BelajarScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Weekly Study Target Card (Hero Feature 3 - FR-09 & FR-21)
                   Builder(
                     builder: (context) {
                       final studyHours = _mockData.weeklyStudyHours;
@@ -415,7 +414,6 @@ class _BelajarScreenState extends State<BelajarScreen> {
               ),
             ),
 
-            // Study Plans List or Empty State (FR-14)
             Expanded(
               child: _mockData.studyPlans.isEmpty
                   ? _buildEmptyState()
@@ -440,7 +438,6 @@ class _BelajarScreenState extends State<BelajarScreen> {
                     ),
             ),
 
-            // Bottom Action Button: + Tambah Rencana Belajar (FR-06)
             Padding(
               padding: const EdgeInsets.all(20),
               child: PrimaryButton(

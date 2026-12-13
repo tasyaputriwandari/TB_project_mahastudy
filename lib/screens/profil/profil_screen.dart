@@ -28,7 +28,7 @@ class ProfilScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Top Brand Header
+
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -78,7 +78,7 @@ class ProfilScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  // Profile Header Card
+
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
@@ -95,7 +95,7 @@ class ProfilScreen extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        // Avatar with Photo Picker
+
                         InkWell(
                           onTap: () => _showPhotoPickerSheet(context),
                           borderRadius: BorderRadius.circular(40),
@@ -207,7 +207,7 @@ class ProfilScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  // Academic Stats Card
+
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
@@ -248,7 +248,7 @@ class ProfilScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  // Menu Settings List
+
                   Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -302,7 +302,7 @@ class ProfilScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  // Logout Button
+
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
@@ -508,7 +508,7 @@ class ProfilScreen extends StatelessWidget {
                         setModalState(() => service.enableStudyAlarms = v),
                   ),
                   const SizedBox(height: 10),
-                  // Status Firebase Cloud Messaging (FID untuk tes di Firebase Console)
+
                   ValueListenableBuilder<String?>(
                     valueListenable: service.installationId,
                     builder: (context, fid, _) {

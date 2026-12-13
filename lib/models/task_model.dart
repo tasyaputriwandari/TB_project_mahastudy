@@ -1,20 +1,17 @@
 import 'package:flutter/material.dart';
 
-/// Status pengerjaan tugas kuliah
 enum TaskStatus {
   aktif,
   selesai,
   terlewat,
 }
 
-/// Tingkat prioritas tugas
 enum TaskPriority {
   tinggi,
   sedang,
   rendah,
 }
 
-/// Model data utama untuk Tugas Mahastudy
 class Task {
   final String id;
   final String title;
@@ -36,10 +33,8 @@ class Task {
     this.isNew = false,
   });
 
-  /// Alias getter agar task.courseName dan task.course dua-duanya valid
   String get courseName => course;
 
-  /// Getter untuk mendeteksi deadline aktif yang tersisa kurang dari 24 jam
   bool get isRiskAlert {
     if (status != TaskStatus.aktif) return false;
     final now = DateTime.now();
@@ -47,7 +42,6 @@ class Task {
     return !difference.isNegative && difference.inHours < 24;
   }
 
-  /// Label prioritas
   String get priorityLabel {
     switch (priority) {
       case TaskPriority.tinggi:
@@ -59,19 +53,17 @@ class Task {
     }
   }
 
-  /// Warna teks prioritas
   Color get priorityColor {
     switch (priority) {
       case TaskPriority.tinggi:
-        return const Color(0xFFDC2626); // Merah
+        return const Color(0xFFDC2626);
       case TaskPriority.sedang:
-        return const Color(0xFFD97706); // Amber
+        return const Color(0xFFD97706);
       case TaskPriority.rendah:
-        return const Color(0xFF16A34A); // Hijau
+        return const Color(0xFF16A34A);
     }
   }
 
-  /// Warna latar chip prioritas
   Color get priorityBackgroundColor {
     switch (priority) {
       case TaskPriority.tinggi:

@@ -75,7 +75,6 @@ class _ModalPetaLokasiState extends State<ModalPetaLokasi> {
                   ),
                   const SizedBox(height: 12),
 
-                  // State Selector Chips for FR 11 requirement (Ada Lokasi, Belum Ada, Izin Ditolak, Offline)
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
@@ -95,7 +94,6 @@ class _ModalPetaLokasiState extends State<ModalPetaLokasi> {
             ),
             const SizedBox(height: 16),
 
-            // Room Info Card (moved to top, without confusing fake campus diagram)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Container(
@@ -154,7 +152,6 @@ class _ModalPetaLokasiState extends State<ModalPetaLokasi> {
             ),
             const SizedBox(height: 14),
 
-            // Primary Action button right at the top below Room Info
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: _buildBottomButton(),

@@ -22,7 +22,6 @@ class _AddStudyPlanScreenState extends State<AddStudyPlanScreen> {
   final _courseController = TextEditingController();
   final _targetController = TextEditingController();
 
-  // STATE: input tanggal dan waktu dikelola sebagai tipe native Flutter.
   late DateTime _selectedDate = _tomorrow();
   TimeOfDay _startTime = const TimeOfDay(hour: 19, minute: 0);
   TimeOfDay _endTime = const TimeOfDay(hour: 20, minute: 0);
@@ -54,7 +53,6 @@ class _AddStudyPlanScreenState extends State<AddStudyPlanScreen> {
   String _formatTime(TimeOfDay time) =>
       '${time.hour.toString().padLeft(2, '0')}.${time.minute.toString().padLeft(2, '0')}';
 
-  // INPUT/EVENT: membuka date picker bawaan dan memperbarui state setelah dipilih.
   Future<void> _pickDate() async {
     final today = DateTime.now();
     final todayOnly = DateTime(today.year, today.month, today.day);
@@ -106,7 +104,6 @@ class _AddStudyPlanScreenState extends State<AddStudyPlanScreen> {
     return null;
   }
 
-  // INPUT/EVENT: pilih waktu mulai lalu waktu selesai melalui picker native.
   Future<void> _pickTime() async {
     final start = await showTimePicker(
       context: context,
@@ -124,7 +121,6 @@ class _AddStudyPlanScreenState extends State<AddStudyPlanScreen> {
     });
   }
 
-  // VALIDATION: seluruh isian wajib, tanggal >= hari ini, dan jam valid.
   void _save() {
     final fieldsValid = _formKey.currentState!.validate();
     final now = DateTime.now();
@@ -146,7 +142,6 @@ class _AddStudyPlanScreenState extends State<AddStudyPlanScreen> {
       target: _targetController.text.trim(),
     );
 
-    // NAVIGATION: kembalikan data baru ke daftar; daftar menampilkan feedback sukses.
     Navigator.pop(context, plan);
   }
 

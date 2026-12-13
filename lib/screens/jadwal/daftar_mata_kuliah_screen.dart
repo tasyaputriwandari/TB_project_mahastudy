@@ -88,7 +88,7 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Top Header
+
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
               child: Column(
@@ -148,7 +148,6 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Search Bar
                   TextField(
                     controller: _searchController,
                     onChanged: (val) => setState(() => _searchQuery = val.trim()),
@@ -173,7 +172,6 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
             ),
             const Divider(height: 1, color: AppTheme.cardBorder),
 
-            // SKS Summary Row
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Row(
@@ -198,7 +196,6 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
               ),
             ),
 
-            // Course List / Empty State
             Expanded(
               child: filteredCourses.isEmpty
                   ? Center(
@@ -260,7 +257,7 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  // Code avatar
+
                                   Container(
                                     width: 44,
                                     height: 44,
@@ -338,7 +335,7 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
-                                  // Edit Button
+
                                   OutlinedButton.icon(
                                     onPressed: () {
                                       Navigator.push(
@@ -358,7 +355,7 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
                                     ),
                                   ),
                                   const SizedBox(width: 8),
-                                  // Delete Button
+
                                   OutlinedButton.icon(
                                     onPressed: () => _confirmDeleteCourse(course),
                                     icon: const Icon(Icons.delete_outline, size: 14),
@@ -379,7 +376,6 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
                     ),
             ),
 
-            // Bottom Action Button
             Padding(
               padding: const EdgeInsets.all(20),
               child: SizedBox(

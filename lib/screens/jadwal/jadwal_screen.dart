@@ -42,7 +42,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Filter items based on selected type and day
+
     final filteredSchedules = _mockData.schedules.where((item) {
       if (item.type != _selectedType) return false;
       if (_selectedType == ScheduleType.kuliah) {
@@ -51,7 +51,6 @@ class _JadwalScreenState extends State<JadwalScreen> {
       return true;
     }).toList();
 
-    // Sort exams and activities by nearest date
     if (_selectedType == ScheduleType.ujian) {
       filteredSchedules.sort((a, b) {
         if (a.date != null && b.date != null) {
@@ -79,7 +78,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Top Brand & Mata Kuliah Action
+
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -108,7 +107,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
                           ),
                         ],
                       ),
-                      // Button to navigate to Daftar Mata Kuliah
+
                       InkWell(
                         onTap: () {
                           Navigator.push(
@@ -162,7 +161,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  // Type filter chips
+
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
@@ -177,7 +176,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
                   ),
                   if (_selectedType == ScheduleType.kuliah) ...[
                     const SizedBox(height: 14),
-                    // Day Selector chips
+
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
@@ -215,7 +214,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
                 ],
               ),
             ),
-            // Subtitle indicating active day and count
+
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
@@ -233,7 +232,6 @@ class _JadwalScreenState extends State<JadwalScreen> {
             ),
             const SizedBox(height: 10),
 
-            // Schedule List
             Expanded(
               child: filteredSchedules.isEmpty
                   ? Center(
@@ -287,7 +285,6 @@ class _JadwalScreenState extends State<JadwalScreen> {
                     ),
             ),
 
-            // Bottom Action Button
             Padding(
               padding: const EdgeInsets.all(20),
               child: PrimaryButton(
@@ -367,7 +364,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Course code avatar
+
                 Container(
                   width: 44,
                   height: 44,
@@ -386,7 +383,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
                   ),
                 ),
                 const SizedBox(width: 14),
-                // Info column
+
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -473,7 +470,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                // Button: Edit
+
                 OutlinedButton.icon(
                   onPressed: () => _editSchedule(item),
                   icon: const Icon(Icons.edit_outlined, size: 14),
@@ -488,7 +485,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                // Button: Peta Ruang
+
                 OutlinedButton.icon(
                   onPressed: () {
                     Navigator.push(

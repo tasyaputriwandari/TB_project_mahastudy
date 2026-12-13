@@ -288,7 +288,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header
+
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
               child: Column(
@@ -353,7 +353,6 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
             ),
             const Divider(height: 1, color: AppTheme.cardBorder),
 
-            // Form Content
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
@@ -390,7 +389,6 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
                         const SizedBox(height: 16),
                       ],
 
-                      // Nama Kegiatan
                       const Text(
                         'Nama Kegiatan *',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
@@ -405,7 +403,6 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
                       ),
                       const SizedBox(height: 14),
 
-                      // Nama Organisasi / Divisi
                       const Text(
                         'Organisasi / Lembaga (Opsional)',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
@@ -417,7 +414,6 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
                       ),
                       const SizedBox(height: 14),
 
-                      // Tanggal Kegiatan
                       const Text(
                         'Tanggal Kegiatan *',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
@@ -435,7 +431,6 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
                       ),
                       const SizedBox(height: 14),
 
-                      // Waktu Mulai & Selesai
                       Row(
                         children: [
                           Expanded(
@@ -487,7 +482,6 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
                       ),
                       const SizedBox(height: 14),
 
-                      // Lokasi
                       const Text(
                         'Lokasi / Ruangan *',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
@@ -509,7 +503,6 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
                       ),
                       const SizedBox(height: 14),
 
-                      // Catatan (Opsional)
                       const Text(
                         'Catatan / Agenda (Opsional)',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),

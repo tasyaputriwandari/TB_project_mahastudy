@@ -29,7 +29,7 @@ class AgendaTimelineCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Time column
+
             SizedBox(
               width: 50,
               child: Text(
@@ -42,7 +42,7 @@ class AgendaTimelineCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            // Solid colored icon badge
+
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
@@ -56,7 +56,7 @@ class AgendaTimelineCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            // Title & category/room
+
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

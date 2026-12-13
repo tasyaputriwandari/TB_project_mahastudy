@@ -50,7 +50,7 @@ class _TugasScreenState extends State<TugasScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Filter tasks based on active filter and search query
+
     final filteredTasks = _mockData.tasks.where((t) {
       final matchesSearch = _searchQuery.isEmpty ||
           t.title.toLowerCase().contains(_searchQuery) ||
@@ -79,7 +79,7 @@ class _TugasScreenState extends State<TugasScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Top Brand
+
                   Row(
                     children: [
                       Container(
@@ -123,7 +123,7 @@ class _TugasScreenState extends State<TugasScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  // Search bar (FR-13)
+
                   TextField(
                     controller: _searchController,
                     onChanged: (val) => setState(() => _searchQuery = val.trim().toLowerCase()),
@@ -154,7 +154,7 @@ class _TugasScreenState extends State<TugasScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  // Filter chips
+
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
@@ -191,7 +191,7 @@ class _TugasScreenState extends State<TugasScreen> {
                 ],
               ),
             ),
-            // Tasks List
+
             Expanded(
               child: filteredTasks.isEmpty
                   ? const Center(
@@ -224,7 +224,7 @@ class _TugasScreenState extends State<TugasScreen> {
                       },
                     ),
             ),
-            // Bottom Action Button: + Tambah Tugas
+
             Padding(
               padding: const EdgeInsets.all(20),
               child: PrimaryButton(

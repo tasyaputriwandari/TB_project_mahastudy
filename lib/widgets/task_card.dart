@@ -85,7 +85,7 @@ class TaskCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Status indicator (circle or check)
+
                   Container(
                     width: 22,
                     height: 22,

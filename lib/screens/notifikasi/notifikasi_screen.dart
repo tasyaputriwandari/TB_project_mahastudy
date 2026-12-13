@@ -94,7 +94,6 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
     final notifs = _mockData.notifications;
     final unreadCount = _mockData.unreadNotificationCount;
 
-    // Grouping by day: Hari Ini vs Kemarin & Sebelumnya
     final today = DateTime.now();
     final todayNotifs = notifs.where((n) {
       return n.timestamp.year == today.year &&
@@ -113,7 +112,7 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Top Header
+
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
               child: Column(
@@ -181,7 +180,6 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
             ),
             const Divider(height: 1, color: AppTheme.cardBorder),
 
-            // Content
             Expanded(
               child: notifs.isEmpty
                   ? Center(

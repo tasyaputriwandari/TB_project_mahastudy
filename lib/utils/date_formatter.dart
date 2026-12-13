@@ -1,5 +1,3 @@
-/// Utility helper untuk memformat tanggal dan waktu dalam Bahasa Indonesia
-/// tanpa ketergantungan library eksternal.
 class IndonesianDateFormatter {
   static const List<String> _monthsFull = [
     'Januari',
@@ -31,7 +29,6 @@ class IndonesianDateFormatter {
     'Des',
   ];
 
-  /// Format: 24 Oktober 2026 • 23:59 WIB
   static String formatFullWithTime(DateTime dt) {
     final day = dt.day;
     final month = _monthsFull[dt.month - 1];
@@ -41,7 +38,6 @@ class IndonesianDateFormatter {
     return '$day $month $year • $hour:$minute WIB';
   }
 
-  /// Format: 24 Okt 2026 • 23:59 WIB
   static String formatShortWithTime(DateTime dt) {
     final day = dt.day;
     final month = _monthsShort[dt.month - 1];
@@ -51,7 +47,6 @@ class IndonesianDateFormatter {
     return '$day $month $year • $hour:$minute WIB';
   }
 
-  /// Format tanggal pendek saja: 24 Okt 2026
   static String formatShortDate(DateTime dt) {
     final day = dt.day;
     final month = _monthsShort[dt.month - 1];
@@ -59,4 +54,3 @@ class IndonesianDateFormatter {
     return '$day $month $year';
   }
 }
-

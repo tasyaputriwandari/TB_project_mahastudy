@@ -12,7 +12,7 @@ class WeeklyRecapScreen extends StatefulWidget {
 
 class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
   final MockData _mockData = MockData();
-  int _selectedWeekIndex = 0; // 0: Minggu Ini (Live), 1: Minggu Lalu
+  int _selectedWeekIndex = 0;
 
   @override
   void initState() {
@@ -108,7 +108,7 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            // Selector Rentang Minggu (PRD FR-21)
+
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -186,7 +186,6 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
             ),
             const SizedBox(height: 20),
 
-            // Perbandingan Utama: Persentase Tugas Selesai vs Total Jam Belajar
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
@@ -227,7 +226,6 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
             ),
             const SizedBox(height: 16),
 
-            // Grid 4 Metrik Produktivitas PRD FR-21
             Row(
               children: [
                 Expanded(
@@ -278,7 +276,6 @@ class _WeeklyRecapScreenState extends State<WeeklyRecapScreen> {
             ),
             const SizedBox(height: 24),
 
-            // Bar Chart Jam Belajar Harian
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(

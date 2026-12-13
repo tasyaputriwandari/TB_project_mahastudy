@@ -33,9 +33,9 @@ class _DetailJadwalScreenState extends State<DetailJadwalScreen> {
       case ScheduleType.kuliah:
         return AppTheme.primary;
       case ScheduleType.ujian:
-        return const Color(0xFFEA580C); // Warm Orange
+        return const Color(0xFFEA580C);
       case ScheduleType.organisasi:
-        return const Color(0xFF7C3AED); // Vibrant Purple
+        return const Color(0xFF7C3AED);
     }
   }
 
@@ -127,7 +127,7 @@ class _DetailJadwalScreenState extends State<DetailJadwalScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Top Header
+
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
               child: Column(
@@ -190,14 +190,13 @@ class _DetailJadwalScreenState extends State<DetailJadwalScreen> {
             ),
             const Divider(height: 1, color: AppTheme.cardBorder),
 
-            // Content
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Main Hero Card
+
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(18),
@@ -302,7 +301,6 @@ class _DetailJadwalScreenState extends State<DetailJadwalScreen> {
 
                     const SizedBox(height: 18),
 
-                    // Information details card
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(18),
@@ -380,7 +378,6 @@ class _DetailJadwalScreenState extends State<DetailJadwalScreen> {
 
                     const SizedBox(height: 24),
 
-                    // Primary Action: Lihat Lokasi Peta
                     SizedBox(
                       width: double.infinity,
                       height: 48,
@@ -411,7 +408,6 @@ class _DetailJadwalScreenState extends State<DetailJadwalScreen> {
 
                     const SizedBox(height: 10),
 
-                    // Secondary Action: Edit Jadwal
                     SizedBox(
                       width: double.infinity,
                       height: 48,
@@ -432,7 +428,6 @@ class _DetailJadwalScreenState extends State<DetailJadwalScreen> {
 
                     const SizedBox(height: 10),
 
-                    // Destructive Action: Hapus Jadwal
                     SizedBox(
                       width: double.infinity,
                       height: 40,

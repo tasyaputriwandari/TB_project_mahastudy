@@ -19,7 +19,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _emailController = TextEditingController(text: 'nadia@mahasiswa.ac.id');
   final TextEditingController _passwordController = TextEditingController(text: 'password123');
   final TextEditingController _confirmPasswordController = TextEditingController(text: 'password123');
-  
+
   String? _selectedMajor = 'Informatika';
 
   bool _obscurePassword = true;
@@ -89,7 +89,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted) return;
       setState(() => _isLoading = false);
 
-      // Save and register user profile info + persist session
       final newUser = UserModel(
         id: 'u_${DateTime.now().millisecondsSinceEpoch}',
         name: name,
@@ -99,7 +98,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       await MockData().registerUser(newUser, password);
       if (!mounted) return;
 
-      // Navigate to Home with success toast banner
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
@@ -120,7 +118,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top Bar with Back Arrow and Logo
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -190,7 +188,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 14),
-              // Major dropdown with predictive autocomplete
+
               SearchableMajorDropdown(
                 initialValue: _selectedMajor,
                 errorText: _majorError,

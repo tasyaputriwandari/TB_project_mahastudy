@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Halaman cadangan untuk route yang tidak dikenal atau data tidak ditemukan.
 class NotFoundScreen extends StatelessWidget {
   const NotFoundScreen({super.key, this.routeName, this.message});
 

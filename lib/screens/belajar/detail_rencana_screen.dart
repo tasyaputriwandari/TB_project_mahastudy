@@ -168,7 +168,7 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  // Card Header
+
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
@@ -214,7 +214,7 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     _currentPlan.isCompleted
-                                        ? 'Selesai dipelajari 🎉'
+                                        ? 'Selesai dipelajari'
                                         : 'Sesi belajar mandiri aktif',
                                     style: TextStyle(
                                       fontSize: 12,
@@ -255,7 +255,6 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Progress Belajar
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
@@ -309,7 +308,6 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Waktu Jadwal
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
@@ -361,7 +359,6 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
               ),
             ),
 
-            // Action Buttons
             Container(
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(

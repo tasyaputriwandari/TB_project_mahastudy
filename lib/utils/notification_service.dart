@@ -14,8 +14,6 @@ import '../models/study_plan_item.dart';
 import '../models/task_item.dart';
 import '../routes/app_routes.dart';
 
-/// Handler untuk pesan Firebase Cloud Messaging (FCM) yang tiba saat
-/// aplikasi berada di background atau sudah ditutup.
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint('Pesan FCM background diterima: ${message.messageId}');
@@ -42,9 +40,9 @@ class NotificationService {
 
   bool _isInitialized = false;
   bool _isFirebaseInitialized = false;
-  bool enableClassReminders = true; // FR-16
-  bool enableTaskReminders = true; // FR-17
-  bool enableStudyAlarms = true; // FR-18
+  bool enableClassReminders = true;
+  bool enableTaskReminders = true;
+  bool enableStudyAlarms = true;
 
   bool get hasPendingInitialMessage => _pendingInitialMessage != null;
 
@@ -95,7 +93,7 @@ class NotificationService {
         try {
           tz.setLocalLocation(tz.getLocation('Asia/Jakarta'));
         } catch (_) {
-          // Gunakan tz.local default jika timezone tidak ditemukan
+
         }
 
         const initSettings = InitializationSettings(
@@ -186,7 +184,6 @@ class NotificationService {
     final body =
         message.notification?.body ?? 'Ada pembaruan baru dari Firebase.';
 
-    // Tampilkan ke status bar HP & catat ke Pusat Notifikasi
     showInstantNotification(
       id: _generateId('fcm_${message.messageId ?? DateTime.now().toIso8601String()}'),
       title: title,
@@ -195,7 +192,6 @@ class NotificationService {
       androidDetails: _fcmChannel,
     );
 
-    // Tampilkan banner SnackBar di dalam aplikasi dengan aksi "Lihat"
     final overlayContext = _navigatorKey?.currentState?.overlay?.context;
     if (overlayContext == null) return;
 
@@ -254,7 +250,6 @@ class NotificationService {
 
   int _generateId(String seed) => seed.hashCode.abs() % 100000;
 
-  // ================= FR-16: PENGINGAT H-1 KULIAH =================
   Future<void> scheduleClassReminderHMinus1(ScheduleItem schedule) async {
     if (!enableClassReminders) return;
     await init();
@@ -276,13 +271,12 @@ class NotificationService {
     );
   }
 
-  // ================= FR-17: PENGINGAT DEADLINE TUGAS =================
   Future<void> scheduleTaskDeadlineReminder(TaskItem task) async {
     if (!enableTaskReminders) return;
     await init();
 
     final now = DateTime.now();
-    // Pengingat H-1 sebelum deadline (atau 1 jam sebelum deadline jika < 24 jam)
+
     DateTime reminderTime = task.deadline.subtract(const Duration(days: 1));
     if (reminderTime.isBefore(now)) {
       reminderTime = task.deadline.subtract(const Duration(hours: 1));
@@ -302,7 +296,6 @@ class NotificationService {
     );
   }
 
-  // ================= FR-18: ALARM SESI BELAJAR =================
   Future<void> scheduleStudyPlanAlarm(
     StudyPlanItem plan, {
     DateTime? scheduledAt,
@@ -381,7 +374,6 @@ class NotificationService {
     );
   }
 
-  /// Menampilkan notifikasi langsung ke status bar HP sekaligus mencatat ke Pusat Notifikasi.
   Future<void> showInstantNotification({
     required int id,
     required String title,

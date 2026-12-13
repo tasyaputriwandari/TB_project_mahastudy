@@ -16,7 +16,6 @@ class _StudyPlanScreenState extends State<StudyPlanScreen> {
   static const _blue = Color(0xFF2563EB);
   static const _muted = Color(0xFF657890);
 
-  // STATE: daftar dan status sukses disimpan di layar induk.
   final List<StudyPlan> _plans = [
     StudyPlan(
       course: 'Pemrograman Web',
@@ -37,7 +36,6 @@ class _StudyPlanScreenState extends State<StudyPlanScreen> {
   ];
   bool _showSuccess = false;
 
-  // INPUT/EVENT: buka form, tunggu result, lalu update daftar tanpa reload aplikasi.
   Future<void> _addPlan() async {
     final result = await Navigator.push<StudyPlan>(
       context,
@@ -49,7 +47,7 @@ class _StudyPlanScreenState extends State<StudyPlanScreen> {
       _plans.insert(0, result);
       _showSuccess = true;
     });
-    // FEEDBACK: tampilkan konfirmasi pada daftar bersama data yang baru disimpan.
+
   }
 
   Widget _brandHeader() => Padding(

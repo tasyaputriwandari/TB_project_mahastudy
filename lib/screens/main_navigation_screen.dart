@@ -57,7 +57,7 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
             index: _currentIndex,
             children: screens,
           ),
-          // Toast message: "Akun berhasil dibuat"
+
           if (_showToast)
             Positioned(
               bottom: 20,
@@ -157,7 +157,7 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Active pill capsule indicator
+
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               decoration: BoxDecoration(

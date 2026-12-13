@@ -39,7 +39,7 @@ class RingkasanSesiDialog extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const Text(
-            '🎉 Sesi Belajar Selesai!',
+            'Sesi Belajar Selesai!',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 20,

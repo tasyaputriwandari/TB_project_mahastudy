@@ -68,7 +68,6 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    // Check credentials against registered accounts
     setState(() => _isLoading = true);
     Future.delayed(const Duration(milliseconds: 500), () async {
       if (!mounted) return;
@@ -76,7 +75,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
       final account = MockData().findAccount(identifier);
 
-      // If user/account is not registered, show error and direct to register
       if (account == null) {
         setState(() {
           _isNotRegistered = true;
@@ -87,7 +85,6 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
 
-      // Check if password matches
       if (account.password != password) {
         setState(() {
           _isNotRegistered = false;
@@ -97,7 +94,6 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
 
-      // Successfully authenticated & save login session
       await MockData().loginUser(account.user);
       if (!mounted) return;
       Navigator.pushReplacement(
@@ -124,7 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 10),
-              // Header Brand
+
               Row(
                 children: [
                   Container(
@@ -151,7 +147,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ),
               const SizedBox(height: 36),
-              // Greeting
+
               const Row(
                 children: [
                   Text(
@@ -161,11 +157,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       fontWeight: FontWeight.bold,
                       color: AppTheme.textPrimary,
                     ),
-                  ),
-                  SizedBox(width: 6),
-                  Text(
-                    '👋',
-                    style: TextStyle(fontSize: 22),
                   ),
                 ],
               ),
@@ -179,7 +170,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 32),
-              // Form Fields
+
               CustomTextField(
                 label: 'Email atau Nama',
                 hint: 'nama@email.com atau nama lengkap',
@@ -303,7 +294,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ],
               const SizedBox(height: 28),
-              // Login Button
+
               PrimaryButton(
                 text: 'Login',
                 isLoading: _isLoading,
@@ -320,7 +311,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 48),
-              // Footer link to Register
+
               Center(
                 child: InkWell(
                   onTap: () {
