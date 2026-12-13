@@ -77,24 +77,33 @@ class StudySessionCard extends StatelessWidget {
                   children: [
                     const Icon(Icons.access_time, size: 14, color: AppTheme.textMuted),
                     const SizedBox(width: 4),
-                    Text(
-                      '${plan.scheduledTime} (${plan.durationMinutes} Menit)',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textSecondary,
-                        fontWeight: FontWeight.w500,
+                    Expanded(
+                      child: Text(
+                        plan.hasPartialProgress
+                            ? '${plan.scheduledTime} (${plan.completedMinutes}/${plan.durationMinutes} Menit)'
+                            : '${plan.scheduledTime} (${plan.durationMinutes} Menit)',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
-                // Mulai Timer button
+                // Mulai / Lanjutkan Timer button
                 SizedBox(
                   height: 32,
                   child: OutlinedButton.icon(
                     onPressed: onStartTimer,
                     icon: const Icon(Icons.play_arrow, size: 16),
-                    label: const Text('Mulai Timer', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    label: Text(
+                      plan.hasPartialProgress
+                          ? 'Lanjutkan (${plan.remainingMinutes} mnt)'
+                          : (plan.isCompleted ? 'Ulangi Timer' : 'Mulai Timer'),
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.primary,
                       side: const BorderSide(color: AppTheme.primary),

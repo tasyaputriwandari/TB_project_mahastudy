@@ -27,6 +27,15 @@ class StudyPlanItem {
 
   int get progressPersen => (progress * 100).toInt();
 
+  int get remainingMinutes =>
+      (durationMinutes - completedMinutes).clamp(0, durationMinutes);
+
+  bool get hasPartialProgress =>
+      !isCompleted && completedMinutes > 0 && remainingMinutes > 0;
+
+  int get timerDefaultMinutes =>
+      hasPartialProgress ? remainingMinutes : durationMinutes;
+
   StudyPlanItem copyWith({
     String? id,
     String? courseCode,

@@ -102,13 +102,14 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
   }
 
   Future<void> _handleStartTimer() async {
+    final defaultMinutes = _currentPlan.timerDefaultMinutes;
     final chosenMinutes = await showPomodoroSelectorSheet(
       context,
-      currentMinutes: _currentPlan.durationMinutes,
+      currentMinutes: defaultMinutes,
     );
 
     if (!mounted) return;
-    final minutes = chosenMinutes ?? _currentPlan.durationMinutes;
+    final minutes = chosenMinutes ?? defaultMinutes;
 
     final completed = await Navigator.push<int>(
       context,
@@ -270,7 +271,7 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text(
-                              'Progres Jam Belajar',
+                              'Progres Sesi Belajar',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
@@ -386,7 +387,13 @@ class _DetailRencanaScreenState extends State<DetailRencanaScreen> {
                     child: ElevatedButton.icon(
                       onPressed: _handleStartTimer,
                       icon: const Icon(Icons.play_arrow_rounded, size: 22),
-                      label: const Text('Mulai Study Timer'),
+                      label: Text(
+                        _currentPlan.hasPartialProgress
+                            ? 'Lanjutkan Timer (${_currentPlan.remainingMinutes} mnt)'
+                            : (_currentPlan.isCompleted
+                                ? 'Ulangi Study Timer'
+                                : 'Mulai Study Timer'),
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primary,
                         foregroundColor: Colors.white,
