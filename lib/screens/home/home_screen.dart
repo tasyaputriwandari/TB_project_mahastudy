@@ -44,6 +44,30 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) setState(() {});
   }
 
+  String get _todayName {
+    const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    return days[(DateTime.now().weekday - 1).clamp(0, 6)];
+  }
+
+  String _formatTodayIndonesian() {
+    const months = [
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
+    ];
+    final now = DateTime.now();
+    return '$_todayName, ${now.day} ${months[now.month - 1]} ${now.year}';
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_mockData.showEmptyState) {
@@ -189,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               const SizedBox(height: 3),
                               Text(
-                                'Selasa, 13 Oktober 2026',
+                                _formatTodayIndonesian(),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: Colors.white.withValues(alpha: 0.88),
@@ -412,9 +436,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    const Text(
-                      'Selasa, 13 Oktober 2026',
-                      style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                    Text(
+                      _formatTodayIndonesian(),
+                      style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
                     ),
                   ],
                 ),
@@ -524,7 +548,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildAgendaPreview() {
     final List<AgendaEntry> entries = [];
 
-    for (final s in _mockData.schedules) {
+    for (final s in _mockData.schedules.where(
+      (s) => s.day.toLowerCase() == _todayName.toLowerCase(),
+    )) {
       IconData icon = Icons.school_outlined;
       Color color = AppTheme.primary;
       String subtitle = '${s.day} • ${s.room}';
@@ -593,12 +619,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final preview = entries.take(3).toList();
 
     if (preview.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Center(
           child: Text(
-            'Belum ada agenda terjadwal.',
-            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+            'Tidak ada jadwal kuliah atau agenda untuk hari $_todayName.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
           ),
         ),
       );
@@ -642,31 +669,46 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildRiskBanner() {
     final atRiskTasks = _mockData.tasks
-        .where((t) => t.status != TaskStatus.selesai && t.isRiskAlert)
+        .where(
+          (t) =>
+              t.status != TaskStatus.selesai &&
+              (t.isRiskAlert || _mockData.isTaskAtRisk(t)),
+        )
         .toList();
 
     if (atRiskTasks.isEmpty) {
       return const SizedBox.shrink();
     }
 
-    final riskTask = atRiskTasks.first;
-    final statusLabel = riskTask.status == TaskStatus.proses
-        ? 'Sedang dikerjakan'
-        : 'Belum selesai';
-
-    return DeadlineRiskBanner(
-      title: riskTask.title,
-      deadlineText: riskTask.deadlineText,
-      statusText: statusLabel,
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => DetailTugasScreen(task: riskTask),
+    return Column(
+      children: [
+        for (int i = 0; i < atRiskTasks.length; i++) ...[
+          if (i > 0) const SizedBox(height: 12),
+          DeadlineRiskBanner(
+            title: atRiskTasks[i].title,
+            deadlineText: atRiskTasks[i].deadlineText,
+            statusText: atRiskTasks[i].status == TaskStatus.proses
+                ? 'Sedang dikerjakan'
+                : 'Belum selesai',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DetailTugasScreen(task: atRiskTasks[i]),
+                ),
+              );
+            },
+            onScheduleStudy: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DetailTugasScreen(task: atRiskTasks[i]),
+                ),
+              );
+            },
           ),
-        );
-      },
-      onScheduleStudy: () => widget.onNavigateTab(3),
+        ],
+      ],
     );
   }
 

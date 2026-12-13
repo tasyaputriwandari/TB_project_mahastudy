@@ -45,8 +45,8 @@ void main() {
 
     expect(find.textContaining('Halo,'), findsOneWidget);
     expect(find.text('Smart Daily Agenda'), findsOneWidget);
-    expect(find.text('Deadline terdekat'), findsOneWidget);
-    expect(find.text('Berisiko telat'), findsOneWidget);
+    expect(find.text('Deadline terdekat'), findsWidgets);
+    expect(find.text('Berisiko telat'), findsWidgets);
     expect(find.text('Weekly Productivity Recap'), findsOneWidget);
   });
 

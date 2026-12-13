@@ -268,12 +268,15 @@ class MockData extends ChangeNotifier {
   Future<void> updateCurrentUser({
     required String name,
     required String major,
+    String? photoPath,
+    bool clearPhoto = false,
   }) async {
     final updated = UserModel(
       id: currentUser.id,
       name: name.trim(),
       email: currentUser.email,
       major: major.trim(),
+      photoPath: clearPhoto ? null : (photoPath ?? currentUser.photoPath),
     );
     final idx = _registeredUsers.indexWhere(
       (acc) => acc.user.email.toLowerCase() == currentUser.email.toLowerCase(),
@@ -702,13 +705,56 @@ class MockData extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<String> get availableCourseNames {
+    final seen = <String>{};
+    final result = <String>[];
+    for (final c in courses) {
+      final name = c.name.trim();
+      if (name.isNotEmpty && seen.add(name.toLowerCase())) {
+        result.add(name);
+      }
+    }
+    for (final s in schedules.where((s) => s.type == ScheduleType.kuliah)) {
+      final name = s.title.trim();
+      if (name.isNotEmpty && seen.add(name.toLowerCase())) {
+        result.add(name);
+      }
+    }
+    return result;
+  }
+
   // Helper methods for Schedule Management
   void addSchedule(ScheduleItem item) {
+    if (schedules.any((s) => s.id == item.id)) return;
     schedules.add(item);
     _dbHelper.insertSchedule(item).catchError((e) {
       debugPrint('Error inserting schedule into SQLite: $e');
       return 0;
     });
+    if (item.type == ScheduleType.kuliah) {
+      final title = item.title.trim();
+      final exists = courses.any(
+        (c) => c.name.trim().toLowerCase() == title.toLowerCase(),
+      );
+      if (!exists && title.isNotEmpty) {
+        final words = title.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+        final code = words.length >= 2
+            ? '${words[0][0]}${words[1][0]}'.toUpperCase()
+            : (title.length >= 2 ? title.substring(0, 2).toUpperCase() : title.toUpperCase());
+        final newCourse = Course(
+          id: 'c_${item.id}',
+          code: code,
+          name: title,
+          lecturer: (item.lecturer ?? '').trim().isNotEmpty ? item.lecturer!.trim() : 'Dosen Pengampu',
+          room: item.room,
+        );
+        courses.add(newCourse);
+        _dbHelper.insertCourse(newCourse).catchError((e) {
+          debugPrint('Error syncing course into SQLite: $e');
+          return 0;
+        });
+      }
+    }
     onScheduleSaved?.call(item);
     notifyListeners();
   }
@@ -721,17 +767,59 @@ class MockData extends ChangeNotifier {
         debugPrint('Error updating schedule in SQLite: $e');
         return 0;
       });
+      if (updated.type == ScheduleType.kuliah) {
+        final title = updated.title.trim();
+        final exists = courses.any(
+          (c) => c.name.trim().toLowerCase() == title.toLowerCase(),
+        );
+        if (!exists && title.isNotEmpty) {
+          final code = title.length >= 2 ? title.substring(0, 2).toUpperCase() : title.toUpperCase();
+          final newCourse = Course(
+            id: 'c_${updated.id}',
+            code: code,
+            name: title,
+            lecturer: (updated.lecturer ?? '').trim().isNotEmpty ? updated.lecturer!.trim() : 'Dosen Pengampu',
+            room: updated.room,
+          );
+          courses.add(newCourse);
+          _dbHelper.insertCourse(newCourse).catchError((e) {
+            debugPrint('Error syncing updated course into SQLite: $e');
+            return 0;
+          });
+        }
+      }
       onScheduleSaved?.call(updated);
       notifyListeners();
     }
   }
 
   void deleteSchedule(String id) {
+    final index = schedules.indexWhere((s) => s.id == id);
+    final removed = index != -1 ? schedules[index] : null;
     schedules.removeWhere((s) => s.id == id);
     _dbHelper.deleteSchedule(id).catchError((e) {
       debugPrint('Error deleting schedule from SQLite: $e');
       return 0;
     });
+    if (removed != null && removed.type == ScheduleType.kuliah) {
+      final stillHasSchedule = schedules.any(
+        (s) =>
+            s.type == ScheduleType.kuliah &&
+            s.title.trim().toLowerCase() == removed.title.trim().toLowerCase(),
+      );
+      if (!stillHasSchedule) {
+        final matchingCourses = courses
+            .where((c) => c.name.trim().toLowerCase() == removed.title.trim().toLowerCase())
+            .toList();
+        for (final c in matchingCourses) {
+          courses.removeWhere((item) => item.id == c.id);
+          _dbHelper.deleteCourse(c.id).catchError((e) {
+            debugPrint('Error deleting synced course from SQLite: $e');
+            return 0;
+          });
+        }
+      }
+    }
     notifyListeners();
   }
 

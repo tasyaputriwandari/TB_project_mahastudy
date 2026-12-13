@@ -106,16 +106,16 @@ class DeadlineRiskBanner extends StatelessWidget {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.add, size: 14, color: Colors.white),
-                    SizedBox(width: 4),
                     Text(
-                      'Jadwalkan Belajar',
+                      'Lihat Tugas',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
                     ),
+                    SizedBox(width: 4),
+                    Icon(Icons.arrow_forward_rounded, size: 14, color: Colors.white),
                   ],
                 ),
               ),

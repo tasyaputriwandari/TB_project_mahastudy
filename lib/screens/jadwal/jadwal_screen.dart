@@ -535,7 +535,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
       _mockData.deleteSchedule(item.id);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('🗑️ Jadwal ${item.title} berhasil dihapus'),
+          content: Text('Jadwal ${item.title} berhasil dihapus'),
           backgroundColor: AppTheme.danger,
         ),
       );
@@ -543,7 +543,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
       _mockData.updateSchedule(result);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('✅ Jadwal ${result.title} berhasil diperbarui!'),
+          content: Text('Jadwal ${result.title} berhasil diperbarui!'),
           backgroundColor: AppTheme.success,
         ),
       );
@@ -580,7 +580,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
       _mockData.deleteSchedule(item.id);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('🗑️ Jadwal ${item.title} berhasil dihapus'),
+          content: Text('Jadwal ${item.title} berhasil dihapus'),
           backgroundColor: AppTheme.danger,
         ),
       );
@@ -592,7 +592,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('✅ Jadwal ${result.title} berhasil diperbarui!'),
+          content: Text('Jadwal ${result.title} berhasil diperbarui!'),
           backgroundColor: AppTheme.success,
         ),
       );
@@ -621,14 +621,13 @@ class _JadwalScreenState extends State<JadwalScreen> {
     }
 
     if (result != null && result is ScheduleItem && mounted) {
-      _mockData.addSchedule(result);
       setState(() {
         _selectedDay = result.day;
         _selectedType = result.type;
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('🎉 ${result.title} berhasil ditambahkan!'),
+          content: Text('${result.title} berhasil ditambahkan!'),
           backgroundColor: AppTheme.success,
         ),
       );

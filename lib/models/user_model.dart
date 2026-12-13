@@ -3,12 +3,14 @@ class UserModel {
   final String name;
   final String email;
   final String major;
+  final String? photoPath;
 
   const UserModel({
     required this.id,
     required this.name,
     required this.email,
     required this.major,
+    this.photoPath,
   });
 
   Map<String, dynamic> toMap() => {
@@ -16,6 +18,7 @@ class UserModel {
         'name': name,
         'email': email,
         'major': major,
+        'photoPath': photoPath,
       };
 
   factory UserModel.fromMap(Map<String, dynamic> map) {
@@ -24,6 +27,7 @@ class UserModel {
       name: map['name']?.toString() ?? 'Mahasiswa',
       email: map['email']?.toString() ?? '',
       major: map['major']?.toString() ?? 'Informatika',
+      photoPath: map['photoPath']?.toString(),
     );
   }
 }

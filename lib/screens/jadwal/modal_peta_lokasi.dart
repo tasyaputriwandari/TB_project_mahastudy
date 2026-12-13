@@ -93,26 +93,9 @@ class _ModalPetaLokasiState extends State<ModalPetaLokasi> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
 
-            // Map Area / State Views
-            Expanded(
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppTheme.cardBorder),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: _buildStateContent(),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // Room Info Card
+            // Room Info Card (moved to top, without confusing fake campus diagram)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Container(
@@ -171,11 +154,29 @@ class _ModalPetaLokasiState extends State<ModalPetaLokasi> {
             ),
             const SizedBox(height: 14),
 
-            // Action button
+            // Primary Action button right at the top below Room Info
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: _buildBottomButton(),
             ),
+            if (_currentState != MapLocationState.adaLokasi) ...[
+              const SizedBox(height: 16),
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppTheme.cardBorder),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: _buildStateContent(),
+                  ),
+                ),
+              ),
+            ] else
+              const Spacer(),
             const SizedBox(height: 20),
           ],
         ),
@@ -421,9 +422,19 @@ class _ModalPetaLokasiState extends State<ModalPetaLokasi> {
       }
     }
 
-    final query = Uri.encodeComponent('Fakultas Teknologi Informasi Universitas Andalas ${widget.roomName}');
-    final googleMapsAppUrl = Uri.parse('geo:-0.91444,100.45889?q=$query');
-    final webUrl = Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
+    final coordMatch = RegExp(r'\((-?\d+\.\d+),\s*(-?\d+\.\d+)\)').firstMatch(detail);
+    final lat = coordMatch?.group(1) ?? '-0.91444';
+    final lng = coordMatch?.group(2) ?? '100.45889';
+    final placeHint = detail.startsWith('Titik Peta:')
+        ? detail.replaceFirst('Titik Peta:', '').replaceAll(RegExp(r'\([^)]*\)'), '').trim()
+        : widget.roomName;
+    final query = Uri.encodeComponent('Universitas Andalas $placeHint ${widget.roomName}');
+    final googleMapsAppUrl = coordMatch != null
+        ? Uri.parse('geo:$lat,$lng?q=$lat,$lng($query)')
+        : Uri.parse('geo:$lat,$lng?q=$query');
+    final webUrl = coordMatch != null
+        ? Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng')
+        : Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
 
     try {
       if (await canLaunchUrl(googleMapsAppUrl)) {

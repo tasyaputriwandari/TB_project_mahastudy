@@ -1,5 +1,8 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../data/mock_data.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/notification_service.dart';
@@ -92,31 +95,69 @@ class ProfilScreen extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        // Avatar
-                        Container(
-                          width: 64,
-                          height: 64,
-                          decoration: BoxDecoration(
-                            color: AppTheme.primary,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppTheme.primary.withValues(alpha: 0.25),
-                                blurRadius: 8,
-                                offset: const Offset(0, 4),
+                        // Avatar with Photo Picker
+                        InkWell(
+                          onTap: () => _showPhotoPickerSheet(context),
+                          borderRadius: BorderRadius.circular(40),
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                width: 64,
+                                height: 64,
+                                decoration: BoxDecoration(
+                                  color: AppTheme.primary,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppTheme.primary.withValues(alpha: 0.25),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                alignment: Alignment.center,
+                                child: (!kIsWeb &&
+                                        user.photoPath != null &&
+                                        user.photoPath!.isNotEmpty &&
+                                        File(user.photoPath!).existsSync())
+                                    ? ClipOval(
+                                        child: Image.file(
+                                          File(user.photoPath!),
+                                          width: 64,
+                                          height: 64,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      )
+                                    : Text(
+                                        user.name.isNotEmpty
+                                            ? user.name[0].toUpperCase()
+                                            : 'N',
+                                        style: const TextStyle(
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                              ),
+                              Positioned(
+                                right: -2,
+                                bottom: -2,
+                                child: Container(
+                                  padding: const EdgeInsets.all(5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: AppTheme.cardBorder),
+                                  ),
+                                  child: const Icon(
+                                    Icons.camera_alt_rounded,
+                                    size: 13,
+                                    color: AppTheme.primary,
+                                  ),
+                                ),
                               ),
                             ],
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            user.name.isNotEmpty
-                                ? user.name[0].toUpperCase()
-                                : 'N',
-                            style: const TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
                           ),
                         ),
                         const SizedBox(width: 16),
@@ -369,6 +410,7 @@ class ProfilScreen extends StatelessWidget {
     final service = NotificationService();
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -376,9 +418,10 @@ class ProfilScreen extends StatelessWidget {
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-              child: Column(
+            return SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -604,7 +647,8 @@ class ProfilScreen extends StatelessWidget {
                   ),
                 ],
               ),
-            );
+            ),
+          );
           },
         );
       },
@@ -887,6 +931,102 @@ class ProfilScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  void _showPhotoPickerSheet(BuildContext context) {
+    final mockData = MockData();
+    final hasPhoto = (mockData.currentUser.photoPath ?? '').isNotEmpty;
+
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Foto Profil',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                leading: const Icon(Icons.camera_alt_outlined, color: AppTheme.primary),
+                title: const Text('Ambil Foto dari Kamera'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickProfilePhoto(context, ImageSource.camera);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined, color: AppTheme.primary),
+                title: const Text('Pilih dari Galeri'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickProfilePhoto(context, ImageSource.gallery);
+                },
+              ),
+              if (hasPhoto)
+                ListTile(
+                  leading: const Icon(Icons.delete_outline, color: AppTheme.danger),
+                  title: const Text(
+                    'Hapus Foto Profil',
+                    style: TextStyle(color: AppTheme.danger),
+                  ),
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    await mockData.updateCurrentUser(
+                      name: mockData.currentUser.name,
+                      major: mockData.currentUser.major,
+                      clearPhoto: true,
+                    );
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickProfilePhoto(BuildContext context, ImageSource source) async {
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(
+        source: source,
+        maxWidth: 600,
+        imageQuality: 85,
+      );
+      if (picked == null) return;
+      final mockData = MockData();
+      await mockData.updateCurrentUser(
+        name: mockData.currentUser.name,
+        major: mockData.currentUser.major,
+        photoPath: picked.path,
+      );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Foto profil berhasil diperbarui.'),
+          backgroundColor: AppTheme.success,
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal memilih foto profil: $e'),
+          backgroundColor: AppTheme.danger,
+        ),
+      );
+    }
   }
 
   void _showHelpFaqSheet(BuildContext context) {
