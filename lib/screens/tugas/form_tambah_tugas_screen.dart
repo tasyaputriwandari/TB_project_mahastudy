@@ -16,14 +16,15 @@ class FormTambahTugasScreen extends StatefulWidget {
 class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
   final MockData _mockData = MockData();
   final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _courseController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
-  
-  String? _selectedCourseId = 'c1';
+
   DateTime _selectedDate = DateTime.now().add(const Duration(days: 2));
   TimeOfDay _selectedTime = const TimeOfDay(hour: 23, minute: 59);
   TaskPriority _selectedPriority = TaskPriority.sedang;
-  
+
   String? _titleError;
+  String? _courseError;
   String? _deadlineError;
 
   bool get _isEditing => widget.existingTask != null;
@@ -34,29 +35,22 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
     final existing = widget.existingTask;
     if (existing != null) {
       _titleController.text = existing.title;
+      _courseController.text = existing.courseName;
       _notesController.text = existing.notes;
       _selectedDate = existing.deadline;
       _selectedTime = TimeOfDay.fromDateTime(existing.deadline);
       _selectedPriority = existing.priority;
-      final matchedCourse = _mockData.courses.where(
-        (c) => c.id == existing.courseId || c.name == existing.courseName,
-      );
-      if (matchedCourse.isNotEmpty) {
-        _selectedCourseId = matchedCourse.first.id;
-      } else if (_mockData.courses.isNotEmpty) {
-        _selectedCourseId = _mockData.courses.first.id;
-      }
-    } else if (_mockData.courses.isNotEmpty &&
-        !_mockData.courses.any((c) => c.id == _selectedCourseId)) {
-      _selectedCourseId = _mockData.courses.first.id;
     }
     _titleController.addListener(_onTitleChanged);
+    _courseController.addListener(_onCourseChanged);
   }
 
   @override
   void dispose() {
     _titleController.removeListener(_onTitleChanged);
+    _courseController.removeListener(_onCourseChanged);
     _titleController.dispose();
+    _courseController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -64,6 +58,14 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
   void _onTitleChanged() {
     if (_titleError != null && _titleController.text.trim().isNotEmpty) {
       setState(() => _titleError = null);
+    } else {
+      if (mounted) setState(() {});
+    }
+  }
+
+  void _onCourseChanged() {
+    if (_courseError != null && _courseController.text.trim().isNotEmpty) {
+      setState(() => _courseError = null);
     } else {
       if (mounted) setState(() {});
     }
@@ -105,12 +107,18 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
   void _saveTask() {
     setState(() {
       _titleError = null;
+      _courseError = null;
       _deadlineError = null;
     });
 
     bool isValid = true;
     if (_titleController.text.trim().isEmpty) {
       setState(() => _titleError = 'Judul tugas wajib diisi!');
+      isValid = false;
+    }
+
+    if (_courseController.text.trim().isEmpty) {
+      setState(() => _courseError = 'Mata kuliah wajib diisi!');
       isValid = false;
     }
 
@@ -129,17 +137,20 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
 
     if (!isValid) return;
 
-    final course = _mockData.courses.firstWhere(
-      (c) => c.id == _selectedCourseId,
-      orElse: () => _mockData.courses.first,
+    final enteredCourseName = _courseController.text.trim();
+    final matchedCourses = _mockData.courses.where(
+      (c) => c.name.trim().toLowerCase() == enteredCourseName.toLowerCase(),
     );
+    final courseId = matchedCourses.isNotEmpty
+        ? matchedCourses.first.id
+        : 'custom_${enteredCourseName.toLowerCase().replaceAll(' ', '_')}';
     final deadlineText =
         '${_selectedDate.day}/${_selectedDate.month}, ${_selectedTime.format(context)}';
 
     if (_isEditing) {
       final updatedTask = widget.existingTask!.copyWith(
-        courseId: course.id,
-        courseName: course.name,
+        courseId: courseId,
+        courseName: enteredCourseName,
         title: _titleController.text.trim(),
         deadlineText: deadlineText,
         deadline: deadlineDateTime,
@@ -153,8 +164,8 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
 
     final newTask = TaskItem(
       id: 't_${DateTime.now().millisecondsSinceEpoch}',
-      courseId: course.id,
-      courseName: course.name,
+      courseId: courseId,
+      courseName: enteredCourseName,
       title: _titleController.text.trim(),
       deadlineText: deadlineText,
       deadline: deadlineDateTime,
@@ -334,8 +345,10 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
   @override
   Widget build(BuildContext context) {
     final bool isFormValid = _titleController.text.trim().isNotEmpty &&
+        _courseController.text.trim().isNotEmpty &&
         _deadlineError == null &&
-        _titleError == null;
+        _titleError == null &&
+        _courseError == null;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -368,39 +381,12 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
                 errorText: _titleError != null ? '⚠️ $_titleError' : null,
               ),
               const SizedBox(height: 16),
-              // Mata Kuliah Dropdown
-              const Text(
-                'Mata Kuliah *',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              DropdownButtonFormField<String>(
-                initialValue: _selectedCourseId,
-                icon: const Icon(Icons.keyboard_arrow_down, color: AppTheme.textSecondary),
-                decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  filled: true,
-                  fillColor: Colors.white,
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppTheme.cardBorder, width: 1.2),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppTheme.primary, width: 1.5),
-                  ),
-                ),
-                items: _mockData.courses.map((c) {
-                  return DropdownMenuItem(
-                    value: c.id,
-                    child: Text(c.name, style: const TextStyle(fontSize: 14)),
-                  );
-                }).toList(),
-                onChanged: (val) => setState(() => _selectedCourseId = val),
+              // Mata Kuliah (ketik bebas)
+              CustomTextField(
+                label: 'Mata Kuliah *',
+                hint: 'Contoh: Pemrograman Mobile',
+                controller: _courseController,
+                errorText: _courseError != null ? '⚠️ $_courseError' : null,
               ),
               const SizedBox(height: 16),
               // Batas Waktu Picker
