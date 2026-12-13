@@ -381,12 +381,61 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
                 errorText: _titleError != null ? '⚠️ $_titleError' : null,
               ),
               const SizedBox(height: 16),
-              // Mata Kuliah (ketik bebas)
-              CustomTextField(
-                label: 'Mata Kuliah *',
-                hint: 'Contoh: Pemrograman Mobile',
-                controller: _courseController,
-                errorText: _courseError != null ? '⚠️ $_courseError' : null,
+              // Mata Kuliah Dropdown (tersinkronisasi dengan Jadwal Kuliah)
+              const Text(
+                'Mata Kuliah *',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: AppTheme.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              ListenableBuilder(
+                listenable: _mockData,
+                builder: (context, _) {
+                  final courseNames = _mockData.availableCourseNames;
+                  final currentText = _courseController.text.trim();
+                  if (currentText.isNotEmpty && !courseNames.contains(currentText)) {
+                    courseNames.add(currentText);
+                  }
+                  final selectedValue = currentText.isNotEmpty
+                      ? currentText
+                      : (courseNames.isNotEmpty ? courseNames.first : null);
+                  if (selectedValue != null && currentText.isEmpty) {
+                    _courseController.text = selectedValue;
+                  }
+                  return DropdownButtonFormField<String>(
+                    initialValue: selectedValue,
+                    isExpanded: true,
+                    icon: const Icon(Icons.keyboard_arrow_down, color: AppTheme.textSecondary),
+                    decoration: InputDecoration(
+                      errorText: _courseError,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      filled: true,
+                      fillColor: Colors.white,
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: AppTheme.cardBorder, width: 1.2),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: AppTheme.primary, width: 1.5),
+                      ),
+                    ),
+                    items: courseNames.map((name) {
+                      return DropdownMenuItem(
+                        value: name,
+                        child: Text(name, style: const TextStyle(fontSize: 14)),
+                      );
+                    }).toList(),
+                    onChanged: (val) {
+                      if (val != null) {
+                        setState(() => _courseController.text = val);
+                      }
+                    },
+                  );
+                },
               ),
               const SizedBox(height: 16),
               // Batas Waktu Picker

@@ -153,6 +153,8 @@ class MockData extends ChangeNotifier {
         }
       }
 
+      await syncCoursesFromSchedules();
+
       final dbStudyPlans = await _dbHelper.getStudyPlans();
       if (dbStudyPlans.isNotEmpty) {
         studyPlans
@@ -703,6 +705,39 @@ class MockData extends ChangeNotifier {
       return 0;
     });
     notifyListeners();
+  }
+
+  Future<void> syncCoursesFromSchedules() async {
+    for (final item in schedules.where((s) => s.type == ScheduleType.kuliah)) {
+      final title = item.title.trim();
+      if (title.isEmpty) continue;
+      final exists = courses.any(
+        (c) => c.name.trim().toLowerCase() == title.toLowerCase(),
+      );
+      if (!exists) {
+        final words =
+            title.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+        final code = words.length >= 2
+            ? '${words[0][0]}${words[1][0]}'.toUpperCase()
+            : (title.length >= 2
+                ? title.substring(0, 2).toUpperCase()
+                : title.toUpperCase());
+        final newCourse = Course(
+          id: 'c_${item.id}',
+          code: code,
+          name: title,
+          lecturer: (item.lecturer ?? '').trim().isNotEmpty
+              ? item.lecturer!.trim()
+              : 'Dosen Pengampu',
+          room: item.room,
+        );
+        courses.add(newCourse);
+        await _dbHelper.insertCourse(newCourse).catchError((e) {
+          debugPrint('Error syncing course into SQLite: $e');
+          return 0;
+        });
+      }
+    }
   }
 
   List<String> get availableCourseNames {
