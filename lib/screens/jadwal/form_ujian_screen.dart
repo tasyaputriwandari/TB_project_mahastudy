@@ -199,11 +199,6 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
           setState(() => _errorMessage = 'Jam ujian bentrok dengan ${s.title} (${s.time}).');
           return;
         }
-      } else if (s.type == ScheduleType.kuliah &&
-          s.day.toLowerCase() == dayName.toLowerCase() &&
-          _hasTimeOverlap(s.time, startMinutes, endMinutes)) {
-        setState(() => _errorMessage = 'Bentrok dengan jadwal kuliah ${s.title} ($dayName ${s.time}).');
-        return;
       }
     }
 
