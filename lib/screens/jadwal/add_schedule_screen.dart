@@ -121,7 +121,7 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
         newEnd < minWorkMinutes ||
         newEnd > maxWorkMinutes) {
       setState(() {
-        _conflictMessage = 'Jam jadwal hanya boleh dalam jam kerja (06:00 - 18:00).';
+        _conflictMessage = 'Harap masukkan jam yg valid (06.00-18.00)';
       });
       return;
     }
