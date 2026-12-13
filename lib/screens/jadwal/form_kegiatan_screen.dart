@@ -102,7 +102,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
       setState(() {
         _selectedDate = picked;
         _errorMessage = activityDay.isBefore(today)
-            ? 'Harap masukkan tanggal yg valid'
+            ? 'Harap masukkan tanggal yang valid'
             : null;
       });
     }
@@ -126,7 +126,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
             startMinutes > 18 * 60 ||
             endMinutes < 6 * 60 ||
             endMinutes > 18 * 60) {
-          _errorMessage = 'Harap masukkan jam yg valid (06.00-18.00)';
+          _errorMessage = 'Harap masukkan jam yang valid (06.00-18.00)';
         } else if (endMinutes <= startMinutes) {
           _errorMessage = 'Jam selesai kegiatan harus lebih besar dari jam mulai.';
         } else {
@@ -143,7 +143,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
     final today = DateTime(now.year, now.month, now.day);
     final activityDay = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
     if (activityDay.isBefore(today)) {
-      setState(() => _errorMessage = 'Harap masukkan tanggal yg valid');
+      setState(() => _errorMessage = 'Harap masukkan tanggal yang valid');
       return;
     }
 
@@ -167,7 +167,7 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
         startMinutes > 18 * 60 ||
         endMinutes < 6 * 60 ||
         endMinutes > 18 * 60) {
-      setState(() => _errorMessage = 'Harap masukkan jam yg valid (06.00-18.00)');
+      setState(() => _errorMessage = 'Harap masukkan jam yang valid (06.00-18.00)');
       return;
     }
     if (endMinutes <= startMinutes) {

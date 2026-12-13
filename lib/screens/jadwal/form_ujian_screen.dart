@@ -100,7 +100,7 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
       setState(() {
         _selectedDate = picked;
         _errorMessage = examDay.isBefore(today)
-            ? 'Harap masukkan tanggal yg valid'
+            ? 'Harap masukkan tanggal yang valid'
             : null;
       });
     }
@@ -124,7 +124,7 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
             startMinutes > 18 * 60 ||
             endMinutes < 6 * 60 ||
             endMinutes > 18 * 60) {
-          _errorMessage = 'Harap masukkan jam yg valid (06.00-18.00)';
+          _errorMessage = 'Harap masukkan jam yang valid (06.00-18.00)';
         } else if (endMinutes <= startMinutes) {
           _errorMessage = 'Jam selesai ujian harus lebih besar dari jam mulai.';
         } else {
@@ -143,7 +143,7 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
 
     // Validasi Tanggal Tidak Boleh Lampau
     if (examDay.isBefore(today)) {
-      setState(() => _errorMessage = 'Harap masukkan tanggal yg valid');
+      setState(() => _errorMessage = 'Harap masukkan tanggal yang valid');
       return;
     }
 
@@ -159,7 +159,7 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
         startMinutes > 18 * 60 ||
         endMinutes < 6 * 60 ||
         endMinutes > 18 * 60) {
-      setState(() => _errorMessage = 'Harap masukkan jam yg valid (06.00-18.00)');
+      setState(() => _errorMessage = 'Harap masukkan jam yang valid (06.00-18.00)');
       return;
     }
     if (endMinutes <= startMinutes) {
