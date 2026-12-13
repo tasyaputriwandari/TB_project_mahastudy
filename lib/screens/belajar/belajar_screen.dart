@@ -95,7 +95,7 @@ class _BelajarScreenState extends State<BelajarScreen> {
           initialMinutes: (session.totalSeconds / 60).ceil(),
           initialRemainingSeconds: session.currentRemainingSeconds,
           totalSecondsOverride: session.totalSeconds,
-          startImmediately: true,
+          startImmediately: session.isRunning,
         ),
       ),
     );
