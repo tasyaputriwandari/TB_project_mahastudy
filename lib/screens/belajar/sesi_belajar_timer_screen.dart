@@ -1,70 +1,170 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../data/mock_data.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/notification_service.dart';
 import '../../widgets/custom_button.dart';
 import 'ringkasan_sesi_dialog.dart';
 
 class SesiBelajarTimerScreen extends StatefulWidget {
+  final String? planId;
+  final String courseCode;
   final String courseName;
   final String topic;
   final int initialMinutes;
+  final int? initialRemainingSeconds;
+  final int? totalSecondsOverride;
+  final bool startImmediately;
 
   const SesiBelajarTimerScreen({
     super.key,
+    this.planId,
+    this.courseCode = '',
     required this.courseName,
     required this.topic,
     this.initialMinutes = 45,
+    this.initialRemainingSeconds,
+    this.totalSecondsOverride,
+    this.startImmediately = true,
   });
 
   @override
   State<SesiBelajarTimerScreen> createState() => _SesiBelajarTimerScreenState();
 }
 
-class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen> {
+class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen>
+    with WidgetsBindingObserver {
+  final MockData _mockData = MockData();
   late int _remainingSeconds;
   late int _totalSeconds;
   Timer? _timer;
+  DateTime? _targetEndTime;
   bool _isRunning = true;
+  bool _isCompleting = false;
 
   @override
   void initState() {
     super.initState();
-    _totalSeconds = widget.initialMinutes * 60;
-    _remainingSeconds = _totalSeconds;
-    _startTimer();
+    WidgetsBinding.instance.addObserver(this);
+    _totalSeconds = widget.totalSecondsOverride ?? (widget.initialMinutes * 60);
+    _remainingSeconds =
+        (widget.initialRemainingSeconds ?? _totalSeconds).clamp(0, _totalSeconds);
+    _isRunning = widget.startImmediately;
+
+    if (_isRunning) {
+      if (_remainingSeconds <= 0) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _finishSessionFromTimer());
+      } else {
+        _startTimer();
+      }
+    } else {
+      _persistActiveSession();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _isRunning && _targetEndTime != null) {
+      _syncWithTargetEndTime();
+    } else if (state == AppLifecycleState.paused && _isRunning) {
+      _persistActiveSession();
+    }
+  }
+
+  void _syncWithTargetEndTime() {
+    if (_targetEndTime == null || _isCompleting) return;
+    final diff = _targetEndTime!.difference(DateTime.now()).inSeconds;
+    if (diff <= 0) {
+      setState(() {
+        _remainingSeconds = 0;
+        _isRunning = false;
+      });
+      _finishSessionFromTimer();
+    } else {
+      setState(() => _remainingSeconds = diff.clamp(0, _totalSeconds));
+    }
+  }
+
+  void _persistActiveSession() {
+    _mockData.setActiveStudySession(
+      ActiveStudySession(
+        planId: widget.planId,
+        courseCode: widget.courseCode,
+        courseName: widget.courseName,
+        topic: widget.topic,
+        totalSeconds: _totalSeconds,
+        remainingSeconds: _remainingSeconds,
+        isRunning: _isRunning,
+        targetEndTime: _targetEndTime,
+      ),
+    );
   }
 
   void _startTimer() {
     _timer?.cancel();
+    _isRunning = true;
+    _targetEndTime = DateTime.now().add(Duration(seconds: _remainingSeconds));
+    NotificationService().scheduleTimerFinishedAlarm(
+      courseName: widget.courseName,
+      topic: widget.topic,
+      minutes: (_totalSeconds / 60).ceil(),
+      targetEndTime: _targetEndTime!,
+    );
+    _persistActiveSession();
+
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_remainingSeconds > 0) {
-        setState(() => _remainingSeconds--);
-      } else {
-        _timer?.cancel();
-        setState(() => _isRunning = false);
-        NotificationService().showTimerFinishedAlarm(
-          courseName: widget.courseName,
-          topic: widget.topic,
-          minutes: widget.initialMinutes,
-        );
-        _showCompletedDialog();
+      if (!mounted) return;
+      if (_targetEndTime != null) {
+        final diff = _targetEndTime!.difference(DateTime.now()).inSeconds;
+        if (diff > 0) {
+          setState(() => _remainingSeconds = diff.clamp(0, _totalSeconds));
+        } else {
+          setState(() => _remainingSeconds = 0);
+          _finishSessionFromTimer();
+        }
       }
     });
+  }
+
+  void _finishSessionFromTimer() {
+    if (_isCompleting) return;
+    _isCompleting = true;
+    _timer?.cancel();
+    _targetEndTime = null;
+    if (mounted) {
+      setState(() => _isRunning = false);
+    }
+    _mockData.clearActiveStudySession();
+    NotificationService().showTimerFinishedAlarm(
+      courseName: widget.courseName,
+      topic: widget.topic,
+      minutes: (_totalSeconds / 60).ceil(),
+    );
+    _showCompletedDialog();
   }
 
   void _toggleTimer() {
     if (_isRunning) {
       _timer?.cancel();
+      _syncWithTargetEndTime();
+      _targetEndTime = null;
+      NotificationService().cancelTimerFinishedAlarm();
       setState(() => _isRunning = false);
+      _persistActiveSession();
     } else {
-      _startTimer();
+      if (_remainingSeconds <= 0) {
+        _remainingSeconds = _totalSeconds;
+      }
       setState(() => _isRunning = true);
+      _startTimer();
     }
   }
 
   void _resetTimer() {
     _timer?.cancel();
+    _targetEndTime = null;
+    NotificationService().cancelTimerFinishedAlarm();
+    _mockData.clearActiveStudySession();
     setState(() {
       _remainingSeconds = _totalSeconds;
       _isRunning = false;
@@ -73,8 +173,13 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen> {
 
   Future<void> _showCompletedDialog() async {
     _timer?.cancel();
+    _targetEndTime = null;
+    NotificationService().cancelTimerFinishedAlarm();
+    _mockData.clearActiveStudySession();
+
     final elapsedSec = _totalSeconds - _remainingSeconds;
-    final elapsedMin = (elapsedSec / 60).ceil().clamp(1, widget.initialMinutes);
+    final totalMin = (_totalSeconds / 60).ceil().clamp(1, 999);
+    final elapsedMin = (elapsedSec / 60).ceil().clamp(1, totalMin);
 
     final res = await showDialog<int>(
       context: context,
@@ -82,7 +187,7 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen> {
       builder: (ctx) => RingkasanSesiDialog(
         courseName: widget.courseName,
         topic: widget.topic,
-        initialMinutes: widget.initialMinutes,
+        initialMinutes: totalMin,
         completedMinutes: elapsedMin,
       ),
     );
@@ -94,6 +199,7 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     super.dispose();
   }
@@ -142,9 +248,9 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen> {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Text(
-                      'SESI BERLANGSUNG',
-                      style: TextStyle(
+                    Text(
+                      _isRunning ? 'SESI BERLANGSUNG' : 'SESI DIJEDA',
+                      style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: AppTheme.primary,
@@ -222,9 +328,12 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
-                'Tetap fokus dan selesaikan targetmu!',
-                style: TextStyle(
+              Text(
+                _isRunning
+                    ? 'Tetap fokus dan selesaikan targetmu!'
+                    : 'Sesi dijeda (${(_totalSeconds - _remainingSeconds) ~/ 60} menit telah berjalan). Kamu bisa keluar & lanjutkan kapan saja!',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
                   fontSize: 13,
                   color: AppTheme.textSecondary,
                   fontWeight: FontWeight.w500,

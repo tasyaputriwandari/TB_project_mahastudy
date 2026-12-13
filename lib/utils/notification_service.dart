@@ -118,6 +118,7 @@ class NotificationService {
           final androidImpl = _plugin.resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>();
           await androidImpl?.requestNotificationsPermission();
+          await androidImpl?.requestExactAlarmsPermission();
         }
 
         _isInitialized = true;
@@ -333,12 +334,43 @@ class NotificationService {
     }
   }
 
+  static const int _timerAlarmNotificationId = 1899;
+
+  Future<void> scheduleTimerFinishedAlarm({
+    required String courseName,
+    required String topic,
+    required int minutes,
+    required DateTime targetEndTime,
+  }) async {
+    if (!enableStudyAlarms) return;
+    await init();
+
+    await _scheduleOrFallbackShow(
+      id: _timerAlarmNotificationId,
+      title: 'Sesi Fokus Selesai! ($minutes Menit)',
+      body:
+          'Target belajar "$topic" untuk $courseName telah tuntas. Ketuk untuk mencatat progresmu!',
+      scheduledAt: targetEndTime,
+      androidDetails: _studyChannel,
+      payload: 'study_timer',
+    );
+  }
+
+  Future<void> cancelTimerFinishedAlarm() async {
+    try {
+      await _plugin.cancel(id: _timerAlarmNotificationId);
+    } catch (e) {
+      debugPrint('cancelTimerFinishedAlarm error: $e');
+    }
+  }
+
   Future<void> showTimerFinishedAlarm({
     required String courseName,
     required String topic,
     required int minutes,
   }) async {
     if (!enableStudyAlarms) return;
+    await cancelTimerFinishedAlarm();
     await showInstantNotification(
       id: _generateId('timer_${DateTime.now().millisecondsSinceEpoch}'),
       title: 'Sesi Fokus Selesai! ($minutes Menit)',
@@ -441,19 +473,32 @@ class NotificationService {
       final now = DateTime.now();
       if (scheduledAt.isAfter(now)) {
         final tzDate = tz.TZDateTime.from(scheduledAt, tz.local);
-        await _plugin.zonedSchedule(
-          id: id,
-          title: title,
-          body: body,
-          scheduledDate: tzDate,
-          notificationDetails: NotificationDetails(
-            android: androidDetails,
-            iOS: const DarwinNotificationDetails(),
-            macOS: const DarwinNotificationDetails(),
-          ),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          payload: payload,
+        final details = NotificationDetails(
+          android: androidDetails,
+          iOS: const DarwinNotificationDetails(),
+          macOS: const DarwinNotificationDetails(),
         );
+        try {
+          await _plugin.zonedSchedule(
+            id: id,
+            title: title,
+            body: body,
+            scheduledDate: tzDate,
+            notificationDetails: details,
+            androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+            payload: payload,
+          );
+        } catch (_) {
+          await _plugin.zonedSchedule(
+            id: id,
+            title: title,
+            body: body,
+            scheduledDate: tzDate,
+            notificationDetails: details,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            payload: payload,
+          );
+        }
       } else {
         await _plugin.show(
           id: id,

@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/course.dart';
 import '../models/notification_item.dart';
 import '../models/schedule_item.dart';
@@ -34,6 +36,65 @@ class MockUserAccount {
   }
 }
 
+class ActiveStudySession {
+  final String? planId;
+  final String courseCode;
+  final String courseName;
+  final String topic;
+  final int totalSeconds;
+  final int remainingSeconds;
+  final bool isRunning;
+  final DateTime? targetEndTime;
+
+  const ActiveStudySession({
+    this.planId,
+    required this.courseCode,
+    required this.courseName,
+    required this.topic,
+    required this.totalSeconds,
+    required this.remainingSeconds,
+    required this.isRunning,
+    this.targetEndTime,
+  });
+
+  int get currentRemainingSeconds {
+    if (isRunning && targetEndTime != null) {
+      return targetEndTime!.difference(DateTime.now()).inSeconds.clamp(0, totalSeconds);
+    }
+    return remainingSeconds.clamp(0, totalSeconds);
+  }
+
+  int get elapsedSeconds => (totalSeconds - currentRemainingSeconds).clamp(0, totalSeconds);
+
+  int get elapsedMinutes => elapsedSeconds ~/ 60;
+
+  Map<String, dynamic> toMap() => {
+        'planId': planId,
+        'courseCode': courseCode,
+        'courseName': courseName,
+        'topic': topic,
+        'totalSeconds': totalSeconds,
+        'remainingSeconds': remainingSeconds,
+        'isRunning': isRunning,
+        'targetEndTime': targetEndTime?.toIso8601String(),
+      };
+
+  factory ActiveStudySession.fromMap(Map<String, dynamic> map) {
+    return ActiveStudySession(
+      planId: map['planId']?.toString(),
+      courseCode: map['courseCode']?.toString() ?? '',
+      courseName: map['courseName']?.toString() ?? 'Mata Kuliah',
+      topic: map['topic']?.toString() ?? '',
+      totalSeconds: (map['totalSeconds'] as num?)?.toInt() ?? 1500,
+      remainingSeconds: (map['remainingSeconds'] as num?)?.toInt() ?? 1500,
+      isRunning: map['isRunning'] == true,
+      targetEndTime: map['targetEndTime'] != null
+          ? DateTime.tryParse(map['targetEndTime'].toString())
+          : null,
+    );
+  }
+}
+
 class MockData extends ChangeNotifier {
   static final MockData _instance = MockData._internal();
   factory MockData() => _instance;
@@ -42,6 +103,8 @@ class MockData extends ChangeNotifier {
   final DatabaseHelper _dbHelper = DatabaseHelper();
   bool _isDbInitialized = false;
   bool _isSessionInitialized = false;
+  static const String _activeStudySessionKey = 'mahastudy_active_study_session';
+  ActiveStudySession? activeStudySession;
 
   /// Callback opsional agar layanan notifikasi lokal ikut menjadwalkan pengingat
   /// saat rencana belajar, jadwal kuliah, atau tugas baru dibuat.
@@ -187,6 +250,8 @@ class MockData extends ChangeNotifier {
           await _dbHelper.insertTask(t);
         }
       }
+
+      await _loadActiveStudySession();
 
       _isDbInitialized = true;
       notifyListeners();
@@ -1095,5 +1160,40 @@ class MockData extends ChangeNotifier {
   void toggleEmptyState() {
     showEmptyState = !showEmptyState;
     notifyListeners();
+  }
+
+  Future<void> _loadActiveStudySession() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_activeStudySessionKey);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw) as Map<String, dynamic>;
+        activeStudySession = ActiveStudySession.fromMap(decoded);
+      }
+    } catch (e) {
+      debugPrint('Error loading active study session: $e');
+    }
+  }
+
+  Future<void> setActiveStudySession(ActiveStudySession session) async {
+    activeStudySession = session;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_activeStudySessionKey, jsonEncode(session.toMap()));
+    } catch (e) {
+      debugPrint('Error saving active study session: $e');
+    }
+  }
+
+  Future<void> clearActiveStudySession() async {
+    activeStudySession = null;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_activeStudySessionKey);
+    } catch (e) {
+      debugPrint('Error clearing active study session: $e');
+    }
   }
 }

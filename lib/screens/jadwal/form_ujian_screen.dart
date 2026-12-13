@@ -91,14 +91,17 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
     final today = DateTime(now.year, now.month, now.day);
     final picked = await showDatePicker(
       context: context,
-      initialDate: _selectedDate.isBefore(today) ? today : _selectedDate,
-      firstDate: today, // Cegah tanggal lampau
+      initialDate: _selectedDate,
+      firstDate: DateTime(2020),
       lastDate: today.add(const Duration(days: 365)),
     );
     if (picked != null) {
+      final examDay = DateTime(picked.year, picked.month, picked.day);
       setState(() {
         _selectedDate = picked;
-        _errorMessage = null;
+        _errorMessage = examDay.isBefore(today)
+            ? 'Tanggal ujian tidak boleh di masa lampau.'
+            : null;
       });
     }
   }
@@ -114,6 +117,18 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
           _startTime = picked;
         } else {
           _endTime = picked;
+        }
+        final startMinutes = _startTime.hour * 60 + _startTime.minute;
+        final endMinutes = _endTime.hour * 60 + _endTime.minute;
+        if (startMinutes < 6 * 60 ||
+            startMinutes > 18 * 60 ||
+            endMinutes < 6 * 60 ||
+            endMinutes > 18 * 60) {
+          _errorMessage = 'Jam ujian hanya boleh dalam jam kerja (06:00 - 18:00).';
+        } else if (endMinutes <= startMinutes) {
+          _errorMessage = 'Jam selesai ujian harus lebih besar dari jam mulai.';
+        } else {
+          _errorMessage = null;
         }
       });
     }
@@ -140,6 +155,13 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
 
     final startMinutes = _startTime.hour * 60 + _startTime.minute;
     final endMinutes = _endTime.hour * 60 + _endTime.minute;
+    if (startMinutes < 6 * 60 ||
+        startMinutes > 18 * 60 ||
+        endMinutes < 6 * 60 ||
+        endMinutes > 18 * 60) {
+      setState(() => _errorMessage = 'Jam ujian hanya boleh dalam jam kerja (06:00 - 18:00).');
+      return;
+    }
     if (endMinutes <= startMinutes) {
       setState(() => _errorMessage = 'Jam selesai ujian harus lebih besar dari jam mulai.');
       return;

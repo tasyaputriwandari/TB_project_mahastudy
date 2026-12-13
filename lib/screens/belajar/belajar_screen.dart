@@ -3,6 +3,7 @@ import '../../data/mock_data.dart';
 import '../../models/study_plan_item.dart';
 import '../../models/study_plan_model.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/notification_service.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/study_session_card.dart';
 import 'add_study_plan_screen.dart';
@@ -50,6 +51,8 @@ class _BelajarScreenState extends State<BelajarScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => SesiBelajarTimerScreen(
+          planId: plan.id,
+          courseCode: plan.courseCode,
           courseName: plan.courseName,
           topic: plan.topic,
           initialMinutes: minutes,
@@ -78,6 +81,137 @@ class _BelajarScreenState extends State<BelajarScreen> {
         ),
       );
     }
+  }
+
+  Future<void> _resumeActiveSession(ActiveStudySession session) async {
+    final completed = await Navigator.push<int>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SesiBelajarTimerScreen(
+          planId: session.planId,
+          courseCode: session.courseCode,
+          courseName: session.courseName,
+          topic: session.topic,
+          initialMinutes: (session.totalSeconds / 60).ceil(),
+          initialRemainingSeconds: session.currentRemainingSeconds,
+          totalSecondsOverride: session.totalSeconds,
+          startImmediately: true,
+        ),
+      ),
+    );
+
+    if (completed != null && mounted) {
+      StudyPlanItem? matchedPlan;
+      if (session.planId != null) {
+        final found = _mockData.studyPlans.where((p) => p.id == session.planId);
+        if (found.isNotEmpty) matchedPlan = found.first;
+      }
+      _mockData.recordStudySession(
+        plan: matchedPlan,
+        courseCode: session.courseCode,
+        courseName: session.courseName,
+        topic: session.topic,
+        completedMinutes: completed,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.check_circle, color: Colors.white, size: 20),
+              const SizedBox(width: 8),
+              Text('Sesi belajar selesai (+$completed menit tersimpan ke SQLite)'),
+            ],
+          ),
+          backgroundColor: AppTheme.success,
+        ),
+      );
+    }
+  }
+
+  Widget _buildResumeSessionBar(ActiveStudySession session) {
+    final rem = session.currentRemainingSeconds;
+    final mins = (rem ~/ 60).toString().padLeft(2, '0');
+    final secs = (rem % 60).toString().padLeft(2, '0');
+    final elapsedMins = session.elapsedMinutes;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.primaryLight,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppTheme.primary.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(9),
+            decoration: const BoxDecoration(
+              color: AppTheme.primary,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              session.isRunning ? Icons.timer_rounded : Icons.pause_rounded,
+              color: Colors.white,
+              size: 18,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  session.isRunning
+                      ? 'Sesi Berjalan • ${session.courseName}'
+                      : 'Sesi Dijeda • ${session.courseName}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Sudah belajar $elapsedMins menit • Sisa $mins:$secs',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          ElevatedButton(
+            onPressed: () => _resumeActiveSession(session),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.primary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              minimumSize: Size.zero,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: const Text(
+              'Lanjutkan',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Batalkan sesi',
+            icon: const Icon(Icons.close, size: 18, color: AppTheme.textMuted),
+            padding: const EdgeInsets.only(left: 4),
+            constraints: const BoxConstraints(),
+            onPressed: () {
+              NotificationService().cancelTimerFinishedAlarm();
+              _mockData.clearActiveStudySession();
+            },
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -256,7 +390,10 @@ class _BelajarScreenState extends State<BelajarScreen> {
                       );
                     },
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
+                  if (_mockData.activeStudySession != null)
+                    _buildResumeSessionBar(_mockData.activeStudySession!),
+                  const SizedBox(height: 4),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [

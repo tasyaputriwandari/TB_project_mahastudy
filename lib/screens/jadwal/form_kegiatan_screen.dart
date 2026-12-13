@@ -89,14 +89,22 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
   }
 
   Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     final picked = await showDatePicker(
       context: context,
       initialDate: _selectedDate,
-      firstDate: DateTime.now().subtract(const Duration(days: 30)),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      firstDate: DateTime(2020),
+      lastDate: today.add(const Duration(days: 365)),
     );
     if (picked != null) {
-      setState(() => _selectedDate = picked);
+      final activityDay = DateTime(picked.year, picked.month, picked.day);
+      setState(() {
+        _selectedDate = picked;
+        _errorMessage = activityDay.isBefore(today)
+            ? 'Tanggal kegiatan tidak boleh di masa lampau.'
+            : null;
+      });
     }
   }
 
@@ -112,12 +120,32 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
         } else {
           _endTime = picked;
         }
+        final startMinutes = _startTime.hour * 60 + _startTime.minute;
+        final endMinutes = _endTime.hour * 60 + _endTime.minute;
+        if (startMinutes < 6 * 60 ||
+            startMinutes > 18 * 60 ||
+            endMinutes < 6 * 60 ||
+            endMinutes > 18 * 60) {
+          _errorMessage = 'Jam kegiatan hanya boleh dalam jam kerja (06:00 - 18:00).';
+        } else if (endMinutes <= startMinutes) {
+          _errorMessage = 'Jam selesai kegiatan harus lebih besar dari jam mulai.';
+        } else {
+          _errorMessage = null;
+        }
       });
     }
   }
 
   void _validateAndSave() {
     setState(() => _errorMessage = null);
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final activityDay = DateTime(_selectedDate.year, _selectedDate.month, _selectedDate.day);
+    if (activityDay.isBefore(today)) {
+      setState(() => _errorMessage = 'Tanggal kegiatan tidak boleh di masa lampau.');
+      return;
+    }
 
     final name = _nameController.text.trim();
     final organizer = _organizerController.text.trim();
@@ -135,6 +163,13 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
 
     final startMinutes = _startTime.hour * 60 + _startTime.minute;
     final endMinutes = _endTime.hour * 60 + _endTime.minute;
+    if (startMinutes < 6 * 60 ||
+        startMinutes > 18 * 60 ||
+        endMinutes < 6 * 60 ||
+        endMinutes > 18 * 60) {
+      setState(() => _errorMessage = 'Jam kegiatan hanya boleh dalam jam kerja (06:00 - 18:00).');
+      return;
+    }
     if (endMinutes <= startMinutes) {
       setState(() => _errorMessage = 'Jam selesai kegiatan harus lebih besar dari jam mulai.');
       return;

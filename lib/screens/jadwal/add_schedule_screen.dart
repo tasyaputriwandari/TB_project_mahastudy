@@ -114,6 +114,18 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
 
     String? foundConflict;
 
+    const minWorkMinutes = 6 * 60; // 06:00
+    const maxWorkMinutes = 18 * 60; // 18:00
+    if (newStart < minWorkMinutes ||
+        newStart > maxWorkMinutes ||
+        newEnd < minWorkMinutes ||
+        newEnd > maxWorkMinutes) {
+      setState(() {
+        _conflictMessage = 'Jam jadwal hanya boleh dalam jam kerja (06:00 - 18:00).';
+      });
+      return;
+    }
+
     if (newEnd <= newStart) {
       setState(() {
         _conflictMessage = 'Jam selesai harus lebih besar dari jam mulai.';
