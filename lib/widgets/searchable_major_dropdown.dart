@@ -128,7 +128,6 @@ class _SearchableMajorDropdownState extends State<SearchableMajorDropdown> {
     _focusNode.requestFocus();
   }
 
-
   Widget _buildHighlightedText(String text, String query) {
     final cleanQuery = query.trim().toLowerCase();
     if (cleanQuery.isEmpty) {
@@ -288,7 +287,7 @@ class _SearchableMajorDropdownState extends State<SearchableMajorDropdown> {
                                 color: Color(0xFFF1F5F9),
                               ),
                               itemBuilder: (context, index) {
-                                // Fallback option if user types custom
+
                                 if (query.isNotEmpty && !isExactMatchPresent && index == _filteredMajors.length) {
                                   return InkWell(
                                     onTap: () => _selectMajor(query),

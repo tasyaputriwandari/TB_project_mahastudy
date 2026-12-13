@@ -38,7 +38,6 @@ class ProgresBelajarScreen extends StatelessWidget {
         final remaining =
             (totalJamTarget - totalJamSelesai).clamp(0.0, totalJamTarget);
 
-        // Hitung akumulasi waktu belajar dinamis per mata kuliah dari riwayat sesi
         final Map<String, int> minutesPerCourse = {};
         final Map<String, String> codePerCourse = {};
         for (final c in mockData.courses) {
@@ -79,7 +78,7 @@ class ProgresBelajarScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                // Hero Card: Total Akumulasi
+
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -181,7 +180,6 @@ class ProgresBelajarScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
 
-                // Rincian Akumulasi per Mata Kuliah (FR-09)
                 const Text(
                   'Rincian per Mata Kuliah',
                   style: TextStyle(
@@ -279,7 +277,6 @@ class ProgresBelajarScreen extends StatelessWidget {
                 }),
                 const SizedBox(height: 16),
 
-                // Riwayat Sesi Timer Fokus (Tersimpan di SQLite)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

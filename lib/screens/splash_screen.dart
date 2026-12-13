@@ -54,7 +54,7 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           children: [
             const Spacer(),
-            // Logo Container
+
             Center(
               child: Stack(
                 alignment: Alignment.center,
@@ -84,7 +84,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       color: Colors.white,
                     ),
                   ),
-                  // Decorative small blue dot
+
                   Positioned(
                     top: 15,
                     right: 15,
@@ -119,7 +119,7 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             ),
             const Spacer(),
-            // Bottom slider indicator dots
+
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

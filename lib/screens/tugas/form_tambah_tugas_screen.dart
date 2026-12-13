@@ -373,15 +373,15 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              // Judul Tugas
+
               CustomTextField(
                 label: 'Judul Tugas *',
                 hint: 'Contoh: Laporan Praktikum Basis Data',
                 controller: _titleController,
-                errorText: _titleError != null ? '⚠️ $_titleError' : null,
+                errorText: _titleError,
               ),
               const SizedBox(height: 16),
-              // Mata Kuliah Dropdown (tersinkronisasi dengan Jadwal Kuliah)
+
               const Text(
                 'Mata Kuliah *',
                 style: TextStyle(
@@ -438,7 +438,7 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
                 },
               ),
               const SizedBox(height: 16),
-              // Batas Waktu Picker
+
               const Text(
                 'Batas Waktu (Deadline) *',
                 style: TextStyle(
@@ -483,7 +483,7 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
               if (_deadlineError != null) ...[
                 const SizedBox(height: 4),
                 Text(
-                  '⚠️ $_deadlineError',
+                  _deadlineError!,
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppTheme.danger,
@@ -492,7 +492,7 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
                 ),
               ],
               const SizedBox(height: 20),
-              // Prioritas Selector
+
               const Text(
                 'Prioritas',
                 style: TextStyle(
@@ -512,7 +512,7 @@ class _FormTambahTugasScreenState extends State<FormTambahTugasScreen> {
                 ],
               ),
               const SizedBox(height: 18),
-              // Catatan Tambahan
+
               CustomTextField(
                 label: 'Catatan Tambahan (Opsional)',
                 hint: 'Tuliskan detail atau instruksi tugas...',

@@ -68,7 +68,6 @@ class _SmartAgendaScreenState extends State<SmartAgendaScreen> {
   List<AgendaEntry> _buildAgendaEntries() {
     final List<AgendaEntry> list = [];
 
-    // 1. Schedules (Kuliah, Ujian, Organisasi)
     for (final s in _mockData.schedules) {
       if (s.type == ScheduleType.kuliah) {
         list.add(
@@ -112,7 +111,6 @@ class _SmartAgendaScreenState extends State<SmartAgendaScreen> {
       }
     }
 
-    // 2. Tasks (active only)
     for (final t in _mockData.tasks.where((t) => t.status != TaskStatus.selesai)) {
       list.add(
         AgendaEntry(
@@ -128,7 +126,6 @@ class _SmartAgendaScreenState extends State<SmartAgendaScreen> {
       );
     }
 
-    // 3. Study Plans
     for (final sp in _mockData.studyPlans) {
       list.add(
         AgendaEntry(
@@ -143,7 +140,6 @@ class _SmartAgendaScreenState extends State<SmartAgendaScreen> {
       );
     }
 
-    // Sort by time
     list.sort((a, b) => a.time.compareTo(b.time));
     return list;
   }
@@ -193,7 +189,7 @@ class _SmartAgendaScreenState extends State<SmartAgendaScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Top Header
+
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
               child: Column(
@@ -275,7 +271,6 @@ class _SmartAgendaScreenState extends State<SmartAgendaScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Filter Chips
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
@@ -299,7 +294,6 @@ class _SmartAgendaScreenState extends State<SmartAgendaScreen> {
             ),
             const Divider(height: 1, color: AppTheme.cardBorder),
 
-            // Timeline Entries
             Expanded(
               child: filtered.isEmpty
                   ? Center(

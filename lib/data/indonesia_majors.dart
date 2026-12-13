@@ -11,9 +11,9 @@ class MajorItem {
 }
 
 class IndonesiaMajors {
-  // Comprehensive list of Indonesian University Majors / Program Studi
+
   static const List<MajorItem> allMajors = [
-    // --- Teknologi & Komputer ---
+
     MajorItem(
       name: 'Teknik Informatika',
       category: 'Teknologi & Komputer',
@@ -60,7 +60,6 @@ class IndonesiaMajors {
       aliases: ['Game Development', 'Game Tech', 'Animasi'],
     ),
 
-    // --- Teknik & Rekayasa ---
     MajorItem(
       name: 'Teknik Sipil',
       category: 'Teknik & Rekayasa',
@@ -167,7 +166,6 @@ class IndonesiaMajors {
       aliases: ['Automotive Engineering'],
     ),
 
-    // --- Kedokteran, Kesehatan, & Farmasi ---
     MajorItem(
       name: 'Kedokteran (Pendidikan Dokter)',
       category: 'Kedokteran & Kesehatan',
@@ -239,7 +237,6 @@ class IndonesiaMajors {
       aliases: ['Kesling', 'Sanitasi Lingkungan'],
     ),
 
-    // --- Ekonomi, Bisnis, & Manajemen ---
     MajorItem(
       name: 'Manajemen',
       category: 'Ekonomi & Bisnis',
@@ -296,7 +293,6 @@ class IndonesiaMajors {
       aliases: ['International Business'],
     ),
 
-    // --- Hukum, Sosial, & Politik ---
     MajorItem(
       name: 'Ilmu Hukum',
       category: 'Hukum & Sosial',
@@ -363,7 +359,6 @@ class IndonesiaMajors {
       aliases: ['Broadcasting', 'Sinematografi', 'Perfilman'],
     ),
 
-    // --- Psikologi & Humaniora ---
     MajorItem(
       name: 'Psikologi',
       category: 'Psikologi & Humaniora',
@@ -390,7 +385,6 @@ class IndonesiaMajors {
       aliases: ['Sejarah', 'History'],
     ),
 
-    // --- Sains & Matematika (FMIPA) ---
     MajorItem(
       name: 'Matematika',
       category: 'Sains & Matematika',
@@ -452,7 +446,6 @@ class IndonesiaMajors {
       aliases: ['Biochemistry'],
     ),
 
-    // --- Pendidikan & Keguruan (FKIP) ---
     MajorItem(
       name: 'Pendidikan Guru Sekolah Dasar (PGSD)',
       category: 'Pendidikan (FKIP)',
@@ -544,7 +537,6 @@ class IndonesiaMajors {
       aliases: ['Administrasi Pendidikan', 'Educational Management'],
     ),
 
-    // --- Bahasa & Sastra ---
     MajorItem(
       name: 'Sastra Indonesia',
       category: 'Bahasa & Sastra',
@@ -591,7 +583,6 @@ class IndonesiaMajors {
       aliases: ['Sastra Jawa', 'Sastra Sunda', 'Bahasa Daerah'],
     ),
 
-    // --- Seni, Desain, & Media ---
     MajorItem(
       name: 'Desain Komunikasi Visual (DKV)',
       category: 'Seni & Desain',
@@ -633,7 +624,6 @@ class IndonesiaMajors {
       aliases: ['Photography', 'Foto'],
     ),
 
-    // --- Pertanian, Kehutanan, & Kelautan ---
     MajorItem(
       name: 'Agroteknologi (Agroekoteknologi)',
       category: 'Pertanian & Kelautan',
@@ -690,7 +680,6 @@ class IndonesiaMajors {
       aliases: ['Mekanisasi Pertanian', 'Agricultural Engineering'],
     ),
 
-    // --- Pariwisata & Perhotelan ---
     MajorItem(
       name: 'Pariwisata (Destinasi Pariwisata)',
       category: 'Pariwisata & Hospitaliti',
@@ -712,7 +701,6 @@ class IndonesiaMajors {
       aliases: ['MICE', 'Event Management', 'Event Organizer'],
     ),
 
-    // --- Keagamaan & Studi Islam ---
     MajorItem(
       name: 'Pendidikan Agama Islam (PAI)',
       category: 'Keagamaan & Studi Islam',
@@ -745,7 +733,6 @@ class IndonesiaMajors {
     ),
   ];
 
-  // List of most popular / frequently chosen majors in Indonesia for initial suggestions
   static const List<MajorItem> popularMajors = [
     MajorItem(
       name: 'Teknik Informatika',
@@ -824,13 +811,6 @@ class IndonesiaMajors {
     ),
   ];
 
-  /// Intelligent search & prediction logic with multi-tiered scoring:
-  /// - Exact match (highest priority)
-  /// - Name starts with query
-  /// - Any word in the name starts with query
-  /// - Alias exact or prefix match (e.g. 'TI', 'DKV', 'PGSD', 'Dokter')
-  /// - Name contains query
-  /// - Category contains query
   static List<MajorItem> search(String query, {int limit = 30}) {
     final cleanQuery = query.trim().toLowerCase();
     if (cleanQuery.isEmpty) {
@@ -845,35 +825,34 @@ class IndonesiaMajors {
       final nameLower = major.name.toLowerCase();
       int score = 0;
 
-      // 1. Exact match
       if (nameLower == cleanQuery) {
         score = 1000;
       }
-      // 2. Name starts with query
+
       else if (nameLower.startsWith(cleanQuery)) {
         score = 800 - nameLower.length;
       }
-      // 3. Word inside name starts with query (e.g. "informatika" in "Teknik Informatika")
+
       else if (nameLower.split(RegExp(r'[\s\(\)/]+')).any((w) => w.startsWith(cleanQuery))) {
         score = 650 - nameLower.length;
       }
-      // 4. Exact alias match (e.g. 'TI', 'SI', 'DKV', 'PGSD', 'HI')
+
       else if (major.aliases.any((a) => a.toLowerCase() == cleanQuery)) {
         score = 600;
       }
-      // 5. Alias starts with query
+
       else if (major.aliases.any((a) => a.toLowerCase().startsWith(cleanQuery))) {
         score = 500;
       }
-      // 6. Name contains query substring
+
       else if (nameLower.contains(cleanQuery)) {
         score = 400 - nameLower.indexOf(cleanQuery);
       }
-      // 7. Alias contains query
+
       else if (major.aliases.any((a) => a.toLowerCase().contains(cleanQuery))) {
         score = 300;
       }
-      // 8. Category matches query
+
       else if (major.category.toLowerCase().contains(cleanQuery)) {
         score = 150;
       }
@@ -883,7 +862,6 @@ class IndonesiaMajors {
       }
     }
 
-    // Sort descending by score, then alphabetically
     scored.sort((a, b) {
       final scoreCompare = b.value.compareTo(a.value);
       if (scoreCompare != 0) return scoreCompare;
@@ -897,4 +875,3 @@ class IndonesiaMajors {
     return results;
   }
 }
-

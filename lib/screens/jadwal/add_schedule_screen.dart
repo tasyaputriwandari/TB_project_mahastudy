@@ -114,8 +114,8 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
 
     String? foundConflict;
 
-    const minWorkMinutes = 6 * 60; // 06:00
-    const maxWorkMinutes = 18 * 60; // 18:00
+    const minWorkMinutes = 6 * 60;
+    const maxWorkMinutes = 18 * 60;
     if (newStart < minWorkMinutes ||
         newStart > maxWorkMinutes ||
         newEnd < minWorkMinutes ||
@@ -134,7 +134,7 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
     }
 
     for (final item in existing) {
-      // Don't conflict with itself when in edit mode
+
       if (widget.scheduleToEdit != null && item.id == widget.scheduleToEdit!.id) {
         continue;
       }
@@ -341,8 +341,8 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                 if (widget.scheduleToEdit != null) {
                   MockData().deleteSchedule(widget.scheduleToEdit!.id);
                 }
-                Navigator.pop(dialogContext); // Close dialog
-                Navigator.pop(context, {'deleted': true, 'id': widget.scheduleToEdit?.id}); // Return delete flag
+                Navigator.pop(dialogContext);
+                Navigator.pop(context, {'deleted': true, 'id': widget.scheduleToEdit?.id});
               },
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFFDC2626),
@@ -370,13 +370,13 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Page header based on Figma specs
+
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Brand
+
                   Row(
                     children: [
                       Container(
@@ -404,7 +404,7 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  // Title row with Back button
+
                   Row(
                     children: [
                       InkWell(
@@ -430,7 +430,7 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  // Supporting text
+
                   Text(
                     widget.isEditing
                         ? 'Perbarui informasi jadwal kuliahmu.'
@@ -456,7 +456,6 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                       const Text('* Wajib diisi', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
                       const SizedBox(height: 16),
 
-                      // Mata Kuliah Field
                       const Text(
                         'Mata Kuliah *',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
@@ -474,7 +473,6 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
 
                       const SizedBox(height: 14),
 
-                      // Hari Field
                       const Text(
                         'Hari *',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
@@ -498,7 +496,6 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
 
                       const SizedBox(height: 14),
 
-                      // Waktu Mulai & Waktu Selesai (Side-by-Side)
                       Row(
                         children: [
                           Expanded(
@@ -551,7 +548,6 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                         ],
                       ),
 
-                      // Banner Bentrok
                       if (_conflictMessage != null) ...[
                         const SizedBox(height: 10),
                         Container(
@@ -582,7 +578,6 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
 
                       const SizedBox(height: 14),
 
-                      // Ruang Field
                       const Text(
                         'Ruang *',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
@@ -600,7 +595,6 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
 
                       const SizedBox(height: 14),
 
-                      // Lokasi Field (Toggle Peta vs Tempel Link)
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -784,7 +778,6 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
               ),
             ),
 
-            // Fixed bottom action area
             Container(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
               decoration: BoxDecoration(
@@ -818,7 +811,6 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                   ),
                   const SizedBox(height: 8),
 
-                  // Save action button (Figma spec: height 48px, radius 100px, #2563EB)
                   SizedBox(
                     width: double.infinity,
                     height: 48,
@@ -841,7 +833,6 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                     ),
                   ),
 
-                  // Delete action button (Figma spec: height 38px, text #DC2626)
                   if (widget.isEditing) ...[
                     const SizedBox(height: 8),
                     SizedBox(

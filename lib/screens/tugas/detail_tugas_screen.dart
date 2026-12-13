@@ -29,7 +29,7 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
   String? _uploadedFilePath;
   bool _isUploading = false;
 
-  static const int _maxFileBytes = 5 * 1024 * 1024; // Maks 5 MB (NFR-08)
+  static const int _maxFileBytes = 5 * 1024 * 1024;
 
   @override
   void initState() {
@@ -276,7 +276,7 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header Card
+
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -423,7 +423,7 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
                 ),
               ],
               const SizedBox(height: 24),
-              // Upload Section Title
+
               const Text(
                 'Unggah Bukti Pengerjaan',
                 style: TextStyle(
@@ -441,7 +441,7 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              // Upload Button / Card
+
               InkWell(
                 onTap: isDone || _isUploading ? null : _showPickSourceSheet,
                 borderRadius: BorderRadius.circular(16),
@@ -492,7 +492,7 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
                   ),
                 ),
               ),
-              // File Preview Card (clickable to view full-screen proof photo)
+
               if (_uploadedFileName != null) ...[
                 const SizedBox(height: 14),
                 InkWell(
@@ -617,7 +617,7 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
                 ),
               ],
               const SizedBox(height: 32),
-              // Submit Button (FR-04: hanya aktif jika bukti foto sudah dipilih)
+
               PrimaryButton(
                 text: isDone ? 'Tugas Selesai Dikumpulkan' : 'Kirim Bukti & Tandai Selesai',
                 icon: isDone ? Icons.check_circle : Icons.send_rounded,

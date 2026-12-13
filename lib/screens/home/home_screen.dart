@@ -82,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top Bar
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -113,7 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   Row(
                     children: [
-                      // Toggle demo mode button (to switch between empty state & populated state)
+
                       IconButton(
                         tooltip: 'Beralih Tampilan Demo (Data / Kosong)',
                         icon: const Icon(Icons.swap_horiz, size: 20, color: AppTheme.textMuted),
@@ -173,7 +173,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              // Gradient Hero Greeting & Summary Card
+
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
@@ -268,7 +268,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 22),
-              // Smart Daily Agenda Section (Hero Feature 1)
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -311,10 +311,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: _buildAgendaPreview(),
               ),
               const SizedBox(height: 20),
-              // Deadline Risk Alert Banner (Hero Feature 2)
+
               _buildRiskBanner(),
               const SizedBox(height: 20),
-              // Weekly Productivity Recap Banner (Hero Feature 3 - FR-21)
+
               WeeklyProductivityRecapCard(
                 completedTasks: _mockData.completedTasksCount,
                 totalTasks: _mockData.totalTasksCount,
@@ -332,7 +332,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
               const SizedBox(height: 24),
-              // Akses Cepat Section
+
               const Text(
                 'Akses cepat',
                 style: TextStyle(
@@ -385,7 +385,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             children: [
               const SizedBox(height: 16),
-              // Top Bar
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -444,7 +444,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const Spacer(),
-              // Empty State Graphic
+
               Center(
                 child: Stack(
                   alignment: Alignment.center,

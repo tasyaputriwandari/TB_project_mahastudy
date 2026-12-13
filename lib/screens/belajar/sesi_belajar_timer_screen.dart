@@ -229,7 +229,7 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen>
           child: Column(
             children: [
               const SizedBox(height: 12),
-              // Pill: SESI BERLANGSUNG
+
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
@@ -261,7 +261,7 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen>
                 ),
               ),
               const SizedBox(height: 20),
-              // Subject Title & Topic
+
               Text(
                 widget.courseName,
                 style: const TextStyle(
@@ -279,7 +279,7 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen>
                 ),
               ),
               const Spacer(),
-              // Circular Countdown Timer
+
               Center(
                 child: SizedBox(
                   width: 220,
@@ -287,7 +287,7 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen>
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Circular background track
+
                       SizedBox(
                         width: 220,
                         height: 220,
@@ -298,7 +298,7 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen>
                           valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
                         ),
                       ),
-                      // Time display
+
                       Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -340,7 +340,7 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen>
                 ),
               ),
               const Spacer(),
-              // Pause / Play & Reset Buttons
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -391,7 +391,7 @@ class _SesiBelajarTimerScreenState extends State<SesiBelajarTimerScreen>
                 ],
               ),
               const SizedBox(height: 18),
-              // Secondary: Selesaikan Sesi
+
               SecondaryButton(
                 text: 'Selesaikan Sesi',
                 onPressed: () {

@@ -58,7 +58,6 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
     final room = _roomController.text.trim();
     String code = _codeController.text.trim();
 
-    // 1. Error Nama Kosong
     if (name.isEmpty) {
       setState(() => _errorMessage = 'Nama mata kuliah wajib diisi.');
       return;
@@ -74,7 +73,6 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
       return;
     }
 
-    // 2. Error Nama Duplikat
     final existingCourses = MockData().courses;
     final isDuplicate = existingCourses.any((c) {
       if (widget.isEditing && c.id == widget.courseToEdit!.id) {
@@ -167,7 +165,7 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header
+
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
               child: Column(
@@ -232,7 +230,6 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
             ),
             const Divider(height: 1, color: AppTheme.cardBorder),
 
-            // Form
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
@@ -269,7 +266,6 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
                         const SizedBox(height: 16),
                       ],
 
-                      // Nama Mata Kuliah
                       const Text(
                         'Nama Mata Kuliah *',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
@@ -284,7 +280,6 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
                       ),
                       const SizedBox(height: 14),
 
-                      // Dosen Pengampu
                       const Text(
                         'Dosen Pengampu *',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
@@ -299,7 +294,6 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
                       ),
                       const SizedBox(height: 14),
 
-                      // Ruang / Kelas & SKS (Side-by-side)
                       Row(
                         children: [
                           Expanded(
@@ -350,7 +344,6 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
                       ),
                       const SizedBox(height: 14),
 
-                      // Kode Singkat Mata Kuliah (Opsional)
                       const Text(
                         'Kode Singkat (Opsional)',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),

@@ -44,7 +44,7 @@ class DatabaseHelper {
   }
 
   Future<void> _onCreate(Database db, int version) async {
-    // 1. Tabel Mata Kuliah
+
     await db.execute('''
       CREATE TABLE courses (
         id TEXT PRIMARY KEY,
@@ -56,7 +56,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // 2. Tabel Jadwal (Kuliah, Ujian, Kegiatan Organisasi)
     await db.execute('''
       CREATE TABLE schedules (
         id TEXT PRIMARY KEY,
@@ -77,7 +76,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // 3. Tabel Tugas (Disediakan juga untuk integrasi modul Tugas)
     await db.execute('''
       CREATE TABLE tasks (
         id TEXT PRIMARY KEY,
@@ -95,7 +93,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // 4. Tabel Rencana Belajar
     await db.execute('''
       CREATE TABLE study_plans (
         id TEXT PRIMARY KEY,
@@ -110,7 +107,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // 5. Tabel Riwayat Sesi Timer Fokus
     await db.execute('''
       CREATE TABLE study_sessions (
         id TEXT PRIMARY KEY,
@@ -123,7 +119,6 @@ class DatabaseHelper {
       )
     ''');
 
-    // Seed data awal jika baru pertama kali dibuat
     await _seedInitialData(db);
   }
 
@@ -137,7 +132,7 @@ class DatabaseHelper {
         try {
           await db.execute(alterSql);
         } catch (_) {
-          // Abaikan jika kolom sudah ada
+
         }
       }
       await db.execute('''
@@ -161,14 +156,14 @@ class DatabaseHelper {
         try {
           await db.execute(alterSql);
         } catch (_) {
-          // Abaikan jika kolom sudah ada
+
         }
       }
     }
   }
 
   Future<void> _seedInitialData(Database db) async {
-    // Initial Courses
+
     final initialCourses = [
       {'id': 'c1', 'code': 'ST', 'name': 'Statistika', 'lecturer': 'Dr. Irwan, M.Kom', 'room': 'Ruang A.102', 'sks': 3},
       {'id': 'c2', 'code': 'PW', 'name': 'Pemrograman Web', 'lecturer': 'Ahmad Fauzi, M.T', 'room': 'Lab Komputer 2', 'sks': 4},
@@ -179,7 +174,6 @@ class DatabaseHelper {
       await db.insert('courses', c, conflictAlgorithm: ConflictAlgorithm.replace);
     }
 
-    // Initial Schedules
     final initialSchedules = [
       {
         'id': 's1',
@@ -267,7 +261,6 @@ class DatabaseHelper {
     }
   }
 
-  // ================= CRUD JADWAL (SCHEDULES) =================
   Future<List<ScheduleItem>> getSchedules() async {
     final db = await database;
     if (db == null) return [];
@@ -371,7 +364,6 @@ class DatabaseHelper {
     return await db.delete('schedules', where: 'id = ?', whereArgs: [id]);
   }
 
-  // ================= CRUD MATA KULIAH (COURSES) =================
   Future<List<Course>> getCourses() async {
     final db = await database;
     if (db == null) return [];
@@ -431,7 +423,6 @@ class DatabaseHelper {
     return await db.delete('courses', where: 'id = ?', whereArgs: [id]);
   }
 
-  // ================= CRUD RENCANA BELAJAR (STUDY PLANS) =================
   Future<List<StudyPlanItem>> getStudyPlans() async {
     final db = await database;
     if (db == null) return [];
@@ -504,7 +495,6 @@ class DatabaseHelper {
     return await db.delete('study_plans', where: 'id = ?', whereArgs: [id]);
   }
 
-  // ================= CRUD RIWAYAT TIMER (STUDY SESSIONS) =================
   Future<List<StudySessionLog>> getStudySessions() async {
     final db = await database;
     if (db == null) return [];
@@ -527,7 +517,6 @@ class DatabaseHelper {
     );
   }
 
-  // ================= CRUD TUGAS (TASKS) =================
   Future<List<TaskItem>> getTasks() async {
     final db = await database;
     if (db == null) return [];

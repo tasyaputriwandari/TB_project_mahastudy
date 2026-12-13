@@ -32,7 +32,7 @@ class StudySessionCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Course code badge (e.g. PW, ST)
+
           Container(
             width: 44,
             height: 44,
@@ -51,7 +51,7 @@ class StudySessionCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 14),
-          // Topic and time
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

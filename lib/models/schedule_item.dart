@@ -5,7 +5,7 @@ class ScheduleItem {
   final String title;
   final String subtitle;
   final String time;
-  final String day; // Senin, Selasa, dst.
+  final String day;
   final String room;
   final String locationDetail;
   final ScheduleType type;

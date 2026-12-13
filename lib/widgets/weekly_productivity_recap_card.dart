@@ -69,7 +69,7 @@ class WeeklyProductivityRecapCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -128,7 +128,6 @@ class WeeklyProductivityRecapCard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
 
-            // Comparison: Tugas Selesai vs Jam Belajar Minggu Ini
             Row(
               children: [
                 Expanded(
@@ -158,7 +157,6 @@ class WeeklyProductivityRecapCard extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // Mini Bar Chart Distribusi Jam Belajar Minggu Ini
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

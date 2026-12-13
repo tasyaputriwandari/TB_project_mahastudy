@@ -106,8 +106,6 @@ class MockData extends ChangeNotifier {
   static const String _activeStudySessionKey = 'mahastudy_active_study_session';
   ActiveStudySession? activeStudySession;
 
-  /// Callback opsional agar layanan notifikasi lokal ikut menjadwalkan pengingat
-  /// saat rencana belajar, jadwal kuliah, atau tugas baru dibuat.
   void Function(StudyPlanItem plan, DateTime? scheduledAt)? onStudyPlanScheduled;
   void Function(ScheduleItem schedule)? onScheduleSaved;
   void Function(TaskItem task)? onTaskSaved;
@@ -395,7 +393,7 @@ class MockData extends ChangeNotifier {
 
   bool isUserLoggedIn = true;
   bool hasSavedSession = false;
-  bool showEmptyState = false; // Toggle to view populated vs empty state
+  bool showEmptyState = false;
   double weeklyTargetHours = 10.0;
 
   final List<Course> courses = [
@@ -686,7 +684,6 @@ class MockData extends ChangeNotifier {
     ),
   ];
 
-  // ================= METRIK WEEKLY PRODUCTIVITY RECAP (FR-21) =================
   DateTime get currentWeekMonday {
     final now = DateTime.now();
     return DateTime(now.year, now.month, now.day)
@@ -741,7 +738,6 @@ class MockData extends ChangeNotifier {
         .toList();
   }
 
-  // Helper methods for Course Management
   void addCourse(Course course) {
     courses.add(course);
     _dbHelper.insertCourse(course).catchError((e) {
@@ -823,7 +819,6 @@ class MockData extends ChangeNotifier {
     return result;
   }
 
-  // Helper methods for Schedule Management
   void addSchedule(ScheduleItem item) {
     if (schedules.any((s) => s.id == item.id)) return;
     schedules.add(item);
@@ -923,7 +918,6 @@ class MockData extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Helper methods for Notifications
   void addInAppNotification(NotificationItem item) {
     notifications.insert(0, item);
     notifyListeners();
@@ -947,7 +941,6 @@ class MockData extends ChangeNotifier {
   int get unreadNotificationCount =>
       notifications.where((n) => !n.isRead).length;
 
-  // Helper methods to update Tasks (persisted to SQLite)
   void addTask(TaskItem task) {
     tasks.insert(0, task);
     _dbHelper.insertTask(task).catchError((e) {
@@ -1016,8 +1009,6 @@ class MockData extends ChangeNotifier {
     }
   }
 
-  // Deadline Risk Alert (FR-20): Evaluasi dinamis berdasarkan sisa waktu,
-  // rencana belajar terkait, dan kepadatan jadwal pada hari deadline.
   static String _weekdayNameId(int weekday) {
     const names = [
       'Senin',
@@ -1079,7 +1070,6 @@ class MockData extends ChangeNotifier {
     return '$timeStr • deadline semakin dekat!';
   }
 
-  // Helper methods for Study Plans & Timer Sessions (persisted to SQLite)
   void addStudyPlan(StudyPlanItem plan, {DateTime? scheduledAt}) {
     studyPlans.add(plan);
     _dbHelper.insertStudyPlan(plan).catchError((e) {
