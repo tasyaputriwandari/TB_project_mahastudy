@@ -55,13 +55,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // 1. Submit empty form
     await tester.ensureVisible(find.text('Tambahkan Mata Kuliah'));
     await tester.tap(find.text('Tambahkan Mata Kuliah'));
     await tester.pumpAndSettle();
     expect(find.text('Nama mata kuliah wajib diisi.'), findsOneWidget);
 
-    // 2. Submit duplicate name
     await tester.enterText(find.byType(TextFormField).at(0), 'Statistika');
     await tester.enterText(find.byType(TextFormField).at(1), 'Dosen Budi');
     await tester.enterText(find.byType(TextFormField).at(2), 'Ruang 101');
@@ -72,7 +70,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mata kuliah dengan nama "Statistika" sudah terdaftar (duplikat).'), findsOneWidget);
 
-    // 3. Submit unique name
     await tester.enterText(find.byType(TextFormField).at(0), 'Kecerdasan Buatan');
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Tambahkan Mata Kuliah'));
@@ -92,7 +89,6 @@ void main() {
     expect(find.text('Pemrograman Web'), findsOneWidget);
     expect(find.text('+ Tambah Mata Kuliah'), findsOneWidget);
 
-    // Test search filter
     await tester.enterText(find.byType(TextField), 'Web');
     await tester.pumpAndSettle();
 
@@ -123,21 +119,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // 1. Ada Lokasi (default)
     expect(find.text('Ada Lokasi'), findsOneWidget);
     expect(find.text('Buka di Google Maps'), findsOneWidget);
 
-    // 2. Switch to Belum Ada
     await tester.tap(find.text('Belum Ada'));
     await tester.pumpAndSettle();
     expect(find.text('Titik Lokasi Belum Ada'), findsOneWidget);
 
-    // 3. Switch to Izin Ditolak
     await tester.tap(find.text('Izin Ditolak'));
     await tester.pumpAndSettle();
     expect(find.text('Izin Lokasi Ditolak'), findsOneWidget);
 
-    // 4. Switch to Mode Offline
     await tester.tap(find.text('Mode Offline'));
     await tester.pumpAndSettle();
     expect(find.text('Mode Offline • Menampilkan denah tersimpan'), findsOneWidget);

@@ -16,7 +16,6 @@ void main() {
     test('Query "tek" predicts engineering & tech majors with high score', () {
       final results = IndonesiaMajors.search('tek');
       expect(results.isNotEmpty, true);
-      // Top items should start with "Tek"
       expect(results.first.name.toLowerCase().startsWith('tek'), true);
     });
 
@@ -72,20 +71,16 @@ void main() {
         ),
       );
 
-      // Tap on textfield to open dropdown
       final textField = find.byType(TextField);
       await tester.tap(textField);
       await tester.pumpAndSettle();
 
-      // Enter 'Akuntan'
       await tester.enterText(textField, 'Akuntan');
       await tester.pumpAndSettle();
 
-      // Expect to see Akuntansi in the overlay list
       final akuntansiFinder = find.text('Akuntansi', findRichText: true);
       expect(akuntansiFinder, findsWidgets);
 
-      // Tap Akuntansi
       await tester.tap(akuntansiFinder.first);
       await tester.pumpAndSettle();
 

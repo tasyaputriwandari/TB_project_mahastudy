@@ -219,7 +219,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
                 _selectedType == ScheduleType.kuliah
-                    ? '$_selectedDay, 13 Oktober • ${filteredSchedules.length} mata kuliah'
+                    ? '$_selectedDay • ${filteredSchedules.length} mata kuliah'
                     : _selectedType == ScheduleType.ujian
                         ? '${filteredSchedules.length} jadwal ujian terurut tanggal terdekat'
                         : '${filteredSchedules.length} agenda kegiatan terdaftar',

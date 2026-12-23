@@ -92,7 +92,6 @@ class StudySessionCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
-                // Mulai / Lanjutkan Timer button
                 SizedBox(
                   height: 32,
                   child: OutlinedButton.icon(
