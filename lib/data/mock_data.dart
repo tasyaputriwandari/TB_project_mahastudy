@@ -189,68 +189,167 @@ class MockData extends ChangeNotifier {
     }
   }
 
+  bool _isDemoAccount(String email) =>
+      email.trim().toLowerCase() == 'nadia@mahasiswa.ac.id';
+
+  List<Course>? _defaultDemoCourses;
+  List<ScheduleItem>? _defaultDemoSchedules;
+  List<TaskItem>? _defaultDemoTasks;
+  List<StudyPlanItem>? _defaultDemoStudyPlans;
+  List<StudySessionLog>? _defaultDemoStudySessions;
+  List<NotificationItem>? _defaultDemoNotifications;
+
+  void _captureDemoDefaultsIfNeeded() {
+    if (_defaultDemoCourses != null) return;
+    _defaultDemoCourses = List<Course>.from(courses);
+    _defaultDemoSchedules = List<ScheduleItem>.from(schedules);
+    _defaultDemoTasks = List<TaskItem>.from(tasks);
+    _defaultDemoStudyPlans = List<StudyPlanItem>.from(studyPlans);
+    _defaultDemoStudySessions = List<StudySessionLog>.from(studySessions);
+    _defaultDemoNotifications = List<NotificationItem>.from(notifications);
+  }
+
+  Future<void> _loadUserDataForCurrentUser() async {
+    _captureDemoDefaultsIfNeeded();
+    final isDemo = _isDemoAccount(currentUser.email);
+    await _dbHelper.switchUserDatabase(
+      currentUser.email,
+      seedDemoData: isDemo,
+    );
+
+    final db = await _dbHelper.database;
+    if (db == null) {
+      if (isDemo) {
+        courses
+          ..clear()
+          ..addAll(_defaultDemoCourses ?? const []);
+        schedules
+          ..clear()
+          ..addAll(_defaultDemoSchedules ?? const []);
+        tasks
+          ..clear()
+          ..addAll(_defaultDemoTasks ?? const []);
+        studyPlans
+          ..clear()
+          ..addAll(_defaultDemoStudyPlans ?? const []);
+        studySessions
+          ..clear()
+          ..addAll(_defaultDemoStudySessions ?? const []);
+        notifications
+          ..clear()
+          ..addAll(_defaultDemoNotifications ?? const []);
+      } else {
+        courses.clear();
+        schedules.clear();
+        tasks.clear();
+        studyPlans.clear();
+        studySessions.clear();
+        notifications.clear();
+      }
+      activeStudySession = null;
+      notifyListeners();
+      return;
+    }
+
+    final dbCourses = await _dbHelper.getCourses();
+    if (dbCourses.isNotEmpty) {
+      courses
+        ..clear()
+        ..addAll(dbCourses);
+    } else if (isDemo) {
+      courses
+        ..clear()
+        ..addAll(_defaultDemoCourses ?? const []);
+      for (final c in courses) {
+        await _dbHelper.insertCourse(c);
+      }
+    } else {
+      courses.clear();
+    }
+
+    final dbSchedules = await _dbHelper.getSchedules();
+    if (dbSchedules.isNotEmpty) {
+      schedules
+        ..clear()
+        ..addAll(dbSchedules);
+    } else if (isDemo) {
+      schedules
+        ..clear()
+        ..addAll(_defaultDemoSchedules ?? const []);
+      for (final s in schedules) {
+        await _dbHelper.insertSchedule(s);
+      }
+    } else {
+      schedules.clear();
+    }
+
+    await syncCoursesFromSchedules();
+
+    final dbStudyPlans = await _dbHelper.getStudyPlans();
+    if (dbStudyPlans.isNotEmpty) {
+      studyPlans
+        ..clear()
+        ..addAll(dbStudyPlans);
+    } else if (isDemo) {
+      studyPlans
+        ..clear()
+        ..addAll(_defaultDemoStudyPlans ?? const []);
+      for (final sp in studyPlans) {
+        await _dbHelper.insertStudyPlan(sp);
+      }
+    } else {
+      studyPlans.clear();
+    }
+
+    final dbStudySessions = await _dbHelper.getStudySessions();
+    if (dbStudySessions.isNotEmpty) {
+      studySessions
+        ..clear()
+        ..addAll(dbStudySessions);
+    } else if (isDemo) {
+      studySessions
+        ..clear()
+        ..addAll(_defaultDemoStudySessions ?? const []);
+      for (final ss in studySessions) {
+        await _dbHelper.insertStudySession(ss);
+      }
+    } else {
+      studySessions.clear();
+    }
+
+    final dbTasks = await _dbHelper.getTasks();
+    if (dbTasks.isNotEmpty) {
+      tasks
+        ..clear()
+        ..addAll(dbTasks);
+    } else if (isDemo) {
+      tasks
+        ..clear()
+        ..addAll(_defaultDemoTasks ?? const []);
+      for (final t in tasks) {
+        await _dbHelper.insertTask(t);
+      }
+    } else {
+      tasks.clear();
+    }
+
+    if (isDemo) {
+      notifications
+        ..clear()
+        ..addAll(_defaultDemoNotifications ?? const []);
+    } else {
+      notifications.clear();
+    }
+
+    activeStudySession = null;
+    await _loadActiveStudySession();
+    notifyListeners();
+  }
+
   Future<void> initDatabase() async {
     if (_isDbInitialized) return;
     try {
-      final dbCourses = await _dbHelper.getCourses();
-      if (dbCourses.isNotEmpty) {
-        courses
-          ..clear()
-          ..addAll(dbCourses);
-      } else {
-        for (final c in courses) {
-          await _dbHelper.insertCourse(c);
-        }
-      }
-
-      final dbSchedules = await _dbHelper.getSchedules();
-      if (dbSchedules.isNotEmpty) {
-        schedules
-          ..clear()
-          ..addAll(dbSchedules);
-      } else {
-        for (final s in schedules) {
-          await _dbHelper.insertSchedule(s);
-        }
-      }
-
-      await syncCoursesFromSchedules();
-
-      final dbStudyPlans = await _dbHelper.getStudyPlans();
-      if (dbStudyPlans.isNotEmpty) {
-        studyPlans
-          ..clear()
-          ..addAll(dbStudyPlans);
-      } else {
-        for (final sp in studyPlans) {
-          await _dbHelper.insertStudyPlan(sp);
-        }
-      }
-
-      final dbStudySessions = await _dbHelper.getStudySessions();
-      if (dbStudySessions.isNotEmpty) {
-        studySessions
-          ..clear()
-          ..addAll(dbStudySessions);
-      } else {
-        for (final ss in studySessions) {
-          await _dbHelper.insertStudySession(ss);
-        }
-      }
-
-      final dbTasks = await _dbHelper.getTasks();
-      if (dbTasks.isNotEmpty) {
-        tasks
-          ..clear()
-          ..addAll(dbTasks);
-      } else {
-        for (final t in tasks) {
-          await _dbHelper.insertTask(t);
-        }
-      }
-
-      await _loadActiveStudySession();
-
+      await _loadUserDataForCurrentUser();
       _isDbInitialized = true;
       notifyListeners();
     } catch (e) {
@@ -296,7 +395,7 @@ class MockData extends ChangeNotifier {
     isUserLoggedIn = true;
     hasSavedSession = true;
     await SessionHelper.saveLoginSession(user);
-    notifyListeners();
+    await _loadUserDataForCurrentUser();
   }
 
   Future<void> registerUser(UserModel user, String password) async {
@@ -313,7 +412,7 @@ class MockData extends ChangeNotifier {
       _registeredUsers.map((a) => a.toMap()).toList(),
     );
     await SessionHelper.saveLoginSession(user);
-    notifyListeners();
+    await _loadUserDataForCurrentUser();
   }
 
   Future<void> logoutUser() async {

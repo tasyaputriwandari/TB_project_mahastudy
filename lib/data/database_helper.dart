@@ -14,6 +14,29 @@ class DatabaseHelper {
 
   static Database? _database;
   bool _isWebOrUnsupported = false;
+  String _dbFileName = 'mahastudy.db';
+  bool _seedOnCreate = true;
+
+  Future<void> switchUserDatabase(
+    String email, {
+    required bool seedDemoData,
+  }) async {
+    final normalized = email.trim().toLowerCase();
+    final nextFileName = normalized == 'nadia@mahasiswa.ac.id' || normalized.isEmpty
+        ? 'mahastudy.db'
+        : 'mahastudy_${normalized.replaceAll(RegExp(r'[^a-z0-9]'), '_')}.db';
+    _seedOnCreate = seedDemoData;
+    if (_dbFileName == nextFileName && _database != null) {
+      return;
+    }
+    _dbFileName = nextFileName;
+    if (_database != null) {
+      try {
+        await _database!.close();
+      } catch (_) {}
+      _database = null;
+    }
+  }
 
   Future<Database?> get database async {
     if (kIsWeb || _isWebOrUnsupported) {
@@ -33,7 +56,7 @@ class DatabaseHelper {
 
   Future<Database> _initDatabase() async {
     final dbPath = await getDatabasesPath();
-    final path = p.join(dbPath, 'mahastudy.db');
+    final path = p.join(dbPath, _dbFileName);
 
     return await openDatabase(
       path,
@@ -119,7 +142,9 @@ class DatabaseHelper {
       )
     ''');
 
-    await _seedInitialData(db);
+    if (_seedOnCreate) {
+      await _seedInitialData(db);
+    }
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
