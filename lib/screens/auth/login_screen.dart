@@ -47,10 +47,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
     bool hasError = false;
 
+    final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
+
     if (identifier.isEmpty) {
       _emailError = 'Email atau nama wajib diisi';
       hasError = true;
-    } else if (identifier.contains('@') && !identifier.contains('.')) {
+    } else if (identifier.contains('@') && !emailRegex.hasMatch(identifier)) {
       _emailError = 'Format email tidak valid';
       hasError = true;
     }

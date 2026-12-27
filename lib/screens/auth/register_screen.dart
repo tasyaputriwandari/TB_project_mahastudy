@@ -53,11 +53,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
       hasError = true;
     }
 
+    final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
+
     if (email.isEmpty) {
       _emailError = 'Email wajib diisi';
       hasError = true;
-    } else if (!email.contains('@')) {
-      _emailError = 'Format email tidak valid';
+    } else if (!emailRegex.hasMatch(email)) {
+      _emailError = 'Format email tidak valid (contoh: nama@email.com)';
+      hasError = true;
+    } else if (MockData().findAccount(email) != null) {
+      _emailError = 'Email sudah terdaftar. Gunakan email lain atau login.';
       hasError = true;
     }
 
