@@ -81,6 +81,8 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
           c.code.toLowerCase().contains(q);
     }).toList();
 
+    final totalSks = _mockData.courses.fold<int>(0, (sum, c) => sum + c.sks);
+
     return Scaffold(
       backgroundColor: AppTheme.background,
       body: SafeArea(
@@ -141,7 +143,7 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Kelola daftar mata kuliah dan ruangan semester ini.',
+                    'Kelola daftar mata kuliah, ruangan, dan SKS semester ini.',
                     style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                   ),
                   const SizedBox(height: 12),
@@ -172,12 +174,25 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  '${filteredCourses.length} Mata Kuliah Terdaftar',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.textSecondary),
-                ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${filteredCourses.length} Mata Kuliah Terdaftar',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.textSecondary),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryLight,
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                    child: Text(
+                      'Total: $totalSks SKS',
+                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.primary),
+                    ),
+                  ),
+                ],
               ),
             ),
 
@@ -285,6 +300,17 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
                                           ],
                                         ),
                                       ],
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF1F5F9),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      '${course.sks} SKS',
+                                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
                                     ),
                                   ),
                                 ],

@@ -30,6 +30,7 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
 
   String _selectedDay = 'Senin';
   ScheduleType _selectedType = ScheduleType.kuliah;
+  int _selectedSks = 3;
   TimeOfDay _startTime = const TimeOfDay(hour: 13, minute: 0);
   TimeOfDay _endTime = const TimeOfDay(hour: 14, minute: 40);
 
@@ -56,6 +57,12 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
       _selectedDay = s.day;
       _selectedType = s.type;
       _roomController.text = s.room;
+      final existingCourse = MockData().courses.where(
+        (c) => c.name.trim().toLowerCase() == s.title.trim().toLowerCase(),
+      );
+      if (existingCourse.isNotEmpty) {
+        _selectedSks = existingCourse.first.sks;
+      }
 
       if (s.locationDetail.startsWith('Titik Peta:')) {
         _isMapLocationSelected = true;
@@ -251,6 +258,13 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
       MockData().updateSchedule(savedSchedule);
     } else {
       MockData().addSchedule(savedSchedule);
+    }
+    if (_selectedType == ScheduleType.kuliah) {
+      MockData().updateCourseSks(
+        courseName,
+        _selectedSks,
+        room: _roomController.text.trim(),
+      );
     }
 
     showDialog<void>(
@@ -595,19 +609,61 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
 
                       const SizedBox(height: 14),
 
-                      const Text(
-                        'Ruang *',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _roomController,
-                        style: const TextStyle(fontSize: 14),
-                        decoration: _buildInputDecoration(
-                          hintText: 'Contoh: Lab Komputer 2',
-                          suffixIcon: const Icon(Icons.meeting_room_outlined, size: 20, color: AppTheme.textSecondary),
-                        ),
-                        onChanged: (_) => setState(() {}),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Ruang *',
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+                                ),
+                                const SizedBox(height: 6),
+                                TextFormField(
+                                  controller: _roomController,
+                                  style: const TextStyle(fontSize: 14),
+                                  decoration: _buildInputDecoration(
+                                    hintText: 'Contoh: Lab Komputer 2',
+                                    suffixIcon: const Icon(Icons.meeting_room_outlined, size: 20, color: AppTheme.textSecondary),
+                                  ),
+                                  onChanged: (_) => setState(() {}),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            flex: 1,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'SKS *',
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+                                ),
+                                const SizedBox(height: 6),
+                                DropdownButtonFormField<int>(
+                                  initialValue: _selectedSks,
+                                  decoration: _buildInputDecoration(),
+                                  items: [1, 2, 3, 4, 6]
+                                      .map(
+                                        (s) => DropdownMenuItem(
+                                          value: s,
+                                          child: Text('$s SKS', style: const TextStyle(fontSize: 13)),
+                                        ),
+                                      )
+                                      .toList(),
+                                  onChanged: (val) {
+                                    if (val != null) setState(() => _selectedSks = val);
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
 
                       const SizedBox(height: 14),

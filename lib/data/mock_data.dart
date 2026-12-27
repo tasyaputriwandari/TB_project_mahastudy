@@ -869,6 +869,43 @@ class MockData extends ChangeNotifier {
     notifyListeners();
   }
 
+  void updateCourseSks(String courseName, int sks, {String? room}) {
+    final clean = courseName.trim();
+    if (clean.isEmpty) return;
+    final idx = courses.indexWhere(
+      (c) => c.name.trim().toLowerCase() == clean.toLowerCase(),
+    );
+    if (idx != -1) {
+      final old = courses[idx];
+      final updated = Course(
+        id: old.id,
+        code: old.code,
+        name: old.name,
+        lecturer: old.lecturer,
+        room: (room != null && room.trim().isNotEmpty) ? room.trim() : old.room,
+        sks: sks,
+      );
+      courses[idx] = updated;
+      _dbHelper.updateCourse(updated);
+      notifyListeners();
+    } else {
+      final code = clean.length >= 2
+          ? clean.substring(0, 2).toUpperCase()
+          : clean.toUpperCase();
+      final created = Course(
+        id: 'c_${DateTime.now().millisecondsSinceEpoch}',
+        code: code,
+        name: clean,
+        lecturer: '-',
+        room: (room != null && room.trim().isNotEmpty) ? room.trim() : '-',
+        sks: sks,
+      );
+      courses.add(created);
+      _dbHelper.insertCourse(created);
+      notifyListeners();
+    }
+  }
+
   Future<void> syncCoursesFromSchedules() async {
     for (final item in schedules.where((s) => s.type == ScheduleType.kuliah)) {
       final title = item.title.trim();
