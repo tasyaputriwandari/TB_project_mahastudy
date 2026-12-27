@@ -9,11 +9,13 @@ import 'profil/profil_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   final bool showAccountCreatedToast;
+  final String? toastMessage;
   final int initialIndex;
 
   const MainNavigationScreen({
     super.key,
     this.showAccountCreatedToast = false,
+    this.toastMessage,
     this.initialIndex = 0,
   });
 
@@ -23,7 +25,7 @@ class MainNavigationScreen extends StatefulWidget {
 
 class MainNavigationScreenState extends State<MainNavigationScreen> {
   late int _currentIndex;
-  bool _showToast = false;
+  String? _activeToastMessage;
   final ValueNotifier<ScheduleType> _jadwalTypeNotifier =
       ValueNotifier<ScheduleType>(ScheduleType.kuliah);
 
@@ -31,10 +33,12 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex;
-    if (widget.showAccountCreatedToast) {
-      _showToast = true;
-      Future.delayed(const Duration(seconds: 4), () {
-        if (mounted) setState(() => _showToast = false);
+    final initialToast = widget.toastMessage ??
+        (widget.showAccountCreatedToast ? 'Akun berhasil dibuat' : null);
+    if (initialToast != null && initialToast.isNotEmpty) {
+      _activeToastMessage = initialToast;
+      Future.delayed(const Duration(seconds: 3), () {
+        if (mounted) setState(() => _activeToastMessage = null);
       });
     }
   }
@@ -75,7 +79,7 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
             children: screens,
           ),
 
-          if (_showToast)
+          if (_activeToastMessage != null)
             Positioned(
               bottom: 20,
               left: 20,
@@ -93,16 +97,18 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
                     ),
                   ],
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.check_circle, color: Colors.white, size: 20),
-                    SizedBox(width: 10),
-                    Text(
-                      'Akun berhasil dibuat',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
+                    const Icon(Icons.check_circle, color: Colors.white, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _activeToastMessage!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],

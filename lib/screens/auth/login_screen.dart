@@ -100,7 +100,11 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+        MaterialPageRoute(
+          builder: (_) => MainNavigationScreen(
+            toastMessage: 'Login berhasil! Selamat datang, ${account.user.displayNickname}',
+          ),
+        ),
       );
     });
   }
