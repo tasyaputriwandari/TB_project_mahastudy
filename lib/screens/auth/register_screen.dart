@@ -16,6 +16,7 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _nicknameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController = TextEditingController();
@@ -25,6 +26,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   String? _nameError;
+  String? _nicknameError;
   String? _emailError;
   String? _majorError;
   String? _passwordError;
@@ -34,6 +36,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void _validateAndRegister() {
     setState(() {
       _nameError = null;
+      _nicknameError = null;
       _emailError = null;
       _majorError = null;
       _passwordError = null;
@@ -41,6 +44,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
 
     final name = _nameController.text.trim();
+    final nickname = _nicknameController.text.trim();
     final email = _emailController.text.trim();
     final major = _selectedMajor?.trim() ?? '';
     final password = _passwordController.text;
@@ -49,7 +53,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     bool hasError = false;
 
     if (name.isEmpty) {
-      _nameError = 'Nama wajib diisi';
+      _nameError = 'Nama lengkap wajib diisi';
+      hasError = true;
+    }
+
+    if (nickname.isEmpty) {
+      _nicknameError = 'Nama panggilan wajib diisi';
       hasError = true;
     }
 
@@ -97,6 +106,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final newUser = UserModel(
         id: 'u_${DateTime.now().millisecondsSinceEpoch}',
         name: name,
+        nickname: nickname,
         email: email,
         major: major,
       );
@@ -111,6 +121,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
         (route) => false,
       );
     });
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _nicknameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -179,10 +199,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 24),
               CustomTextField(
-                label: 'Nama',
-                hint: 'Nama lengkap',
+                label: 'Nama Lengkap',
+                hint: 'Contoh: Dinda Nathasya Putri',
                 controller: _nameController,
                 errorText: _nameError,
+              ),
+              const SizedBox(height: 14),
+              CustomTextField(
+                label: 'Nama Panggilan',
+                hint: 'Contoh: Dinda',
+                controller: _nicknameController,
+                errorText: _nicknameError,
               ),
               const SizedBox(height: 14),
               CustomTextField(

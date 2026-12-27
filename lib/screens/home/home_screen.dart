@@ -206,7 +206,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Halo, ${_mockData.currentUser.name}',
+                                'Halo, ${_mockData.currentUser.displayNickname}',
                                 style: const TextStyle(
                                   fontSize: 21,
                                   fontWeight: FontWeight.bold,

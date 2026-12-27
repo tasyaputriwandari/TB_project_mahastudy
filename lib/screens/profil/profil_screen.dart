@@ -751,6 +751,7 @@ class ProfilScreen extends StatelessWidget {
   void _showEditProfileDialog(BuildContext context) {
     final mockData = MockData();
     final nameController = TextEditingController(text: mockData.currentUser.name);
+    final nicknameController = TextEditingController(text: mockData.currentUser.displayNickname);
     final majorController = TextEditingController(text: mockData.currentUser.major);
     String? errorText;
 
@@ -766,6 +767,14 @@ class ProfilScreen extends StatelessWidget {
                 controller: nameController,
                 decoration: const InputDecoration(
                   labelText: 'Nama Lengkap',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: nicknameController,
+                decoration: const InputDecoration(
+                  labelText: 'Nama Panggilan',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -794,14 +803,19 @@ class ProfilScreen extends StatelessWidget {
             ElevatedButton(
               onPressed: () async {
                 final name = nameController.text.trim();
+                final nickname = nicknameController.text.trim();
                 final major = majorController.text.trim();
-                if (name.isEmpty || major.isEmpty) {
+                if (name.isEmpty || nickname.isEmpty || major.isEmpty) {
                   setDialogState(() {
-                    errorText = 'Nama dan Program Studi wajib diisi.';
+                    errorText = 'Nama lengkap, nama panggilan, dan Program Studi wajib diisi.';
                   });
                   return;
                 }
-                await mockData.updateCurrentUser(name: name, major: major);
+                await mockData.updateCurrentUser(
+                  name: name,
+                  nickname: nickname,
+                  major: major,
+                );
                 if (!ctx.mounted) return;
                 Navigator.pop(ctx);
                 if (!context.mounted) return;

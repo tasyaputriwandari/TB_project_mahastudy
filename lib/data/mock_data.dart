@@ -431,6 +431,7 @@ class MockData extends ChangeNotifier {
 
   Future<void> updateCurrentUser({
     required String name,
+    String? nickname,
     required String major,
     String? photoPath,
     bool clearPhoto = false,
@@ -438,6 +439,7 @@ class MockData extends ChangeNotifier {
     final updated = UserModel(
       id: currentUser.id,
       name: name.trim(),
+      nickname: nickname != null ? nickname.trim() : currentUser.nickname,
       email: currentUser.email,
       major: major.trim(),
       photoPath: clearPhoto ? null : (photoPath ?? currentUser.photoPath),
