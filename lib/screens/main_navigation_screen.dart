@@ -96,10 +96,12 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
                   opacity: _isToastFadingOut ? 0.0 : 1.0,
                   duration: const Duration(milliseconds: 350),
                   curve: Curves.easeOut,
-                  child: Container(
-                    color: Colors.black.withValues(alpha: 0.14),
-                    alignment: Alignment.center,
-                    child: TweenAnimationBuilder<double>(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
+                    child: Container(
+                      color: Colors.black.withValues(alpha: 0.16),
+                      alignment: Alignment.center,
+                      child: TweenAnimationBuilder<double>(
                       tween: Tween(begin: 0.8, end: 1.0),
                       duration: const Duration(milliseconds: 420),
                       curve: Curves.easeOutBack,
@@ -202,6 +204,7 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
                 ),
               ),
             ),
+          ),
         ],
       ),
       bottomNavigationBar: Container(
