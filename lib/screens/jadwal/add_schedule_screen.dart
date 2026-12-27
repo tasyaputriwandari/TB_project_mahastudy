@@ -178,6 +178,24 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
     }
   }
 
+  bool _isValidGoogleMapsLink(String raw) {
+    final uri = Uri.tryParse(raw.trim());
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      return false;
+    }
+    final host = uri.host.toLowerCase();
+    final path = uri.path.toLowerCase();
+    return host == 'maps.app.goo.gl' ||
+        host == 'maps.google.com' ||
+        host == 'maps.google.co.id' ||
+        (host == 'goo.gl' && path.startsWith('/maps')) ||
+        ((host == 'google.com' ||
+                host == 'www.google.com' ||
+                host == 'google.co.id' ||
+                host == 'www.google.co.id') &&
+            path.startsWith('/maps'));
+  }
+
   bool get _isLocationFilled {
     if (_isMapLocationSelected) return true;
     final link = _mapsLinkController.text.trim();
@@ -185,7 +203,7 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
     if (widget.isEditing && link == (widget.scheduleToEdit?.locationDetail ?? '').trim()) {
       return true;
     }
-    return link.startsWith('http://') || link.startsWith('https://');
+    return _isValidGoogleMapsLink(link);
   }
 
   bool get _canSave {
@@ -761,7 +779,7 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                         !_isMapLocationSelected &&
                                 _mapsLinkController.text.trim().isNotEmpty &&
                                 !_isLocationFilled
-                            ? 'Format link tidak valid. Harus diawali http:// atau https://'
+                            ? 'Gunakan tautan Google Maps yang valid (maps.app.goo.gl atau google.com/maps).'
                             : 'Wajib diisi. Pilih titik di peta atau tempel link.',
                         style: TextStyle(
                           fontSize: 11,

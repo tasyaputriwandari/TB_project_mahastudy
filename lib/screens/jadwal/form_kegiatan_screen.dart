@@ -72,6 +72,24 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
     super.dispose();
   }
 
+  bool _isValidGoogleMapsLink(String raw) {
+    final uri = Uri.tryParse(raw.trim());
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      return false;
+    }
+    final host = uri.host.toLowerCase();
+    final path = uri.path.toLowerCase();
+    return host == 'maps.app.goo.gl' ||
+        host == 'maps.google.com' ||
+        host == 'maps.google.co.id' ||
+        (host == 'goo.gl' && path.startsWith('/maps')) ||
+        ((host == 'google.com' ||
+                host == 'www.google.com' ||
+                host == 'google.co.id' ||
+                host == 'www.google.co.id') &&
+            path.startsWith('/maps'));
+  }
+
   String _formatTime(TimeOfDay time) {
     final hour = time.hour.toString().padLeft(2, '0');
     final minute = time.minute.toString().padLeft(2, '0');
@@ -176,9 +194,8 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
     }
 
     if (!_locationDetail.startsWith('Titik Peta:') &&
-        !_locationDetail.startsWith('http://') &&
-        !_locationDetail.startsWith('https://')) {
-      setState(() => _errorMessage = 'Format link Google Maps harus diawali http:// atau https://.');
+        !_isValidGoogleMapsLink(_locationDetail)) {
+      setState(() => _errorMessage = 'Gunakan tautan Google Maps yang valid (maps.app.goo.gl atau google.com/maps).');
       return;
     }
 

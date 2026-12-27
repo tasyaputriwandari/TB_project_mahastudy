@@ -852,7 +852,7 @@ class ProfilScreen extends StatelessWidget {
                   controller: newController,
                   obscureText: true,
                   decoration: const InputDecoration(
-                    labelText: 'Kata Sandi Baru (min. 6 karakter)',
+                    labelText: 'Kata Sandi Baru (min. 8 karakter)',
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -891,9 +891,9 @@ class ProfilScreen extends StatelessWidget {
                   });
                   return;
                 }
-                if (newPass.length < 6) {
+                if (newPass.length < 8) {
                   setDialogState(() {
-                    errorText = 'Kata sandi baru minimal 6 karakter.';
+                    errorText = 'Kata sandi baru minimal 8 karakter.';
                   });
                   return;
                 }

@@ -58,8 +58,8 @@ class _LoginScreenState extends State<LoginScreen> {
     if (password.isEmpty) {
       _passwordError = 'Password wajib diisi';
       hasError = true;
-    } else if (password.length < 6) {
-      _passwordError = 'Password minimal 6 karakter';
+    } else if (password.length < 8) {
+      _passwordError = 'Password minimal 8 karakter';
       hasError = true;
     }
 
