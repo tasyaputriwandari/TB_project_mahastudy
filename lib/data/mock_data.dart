@@ -1253,13 +1253,25 @@ class MockData extends ChangeNotifier {
     notifyListeners();
   }
 
+  String get _currentActiveStudySessionKey {
+    final cleanEmail = currentUser.email
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]'), '_');
+    return '${_activeStudySessionKey}_$cleanEmail';
+  }
+
   Future<void> _loadActiveStudySession() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_activeStudySessionKey);
+      final raw = prefs.getString(_currentActiveStudySessionKey);
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw) as Map<String, dynamic>;
-        activeStudySession = ActiveStudySession.fromMap(decoded);
+        final loaded = ActiveStudySession.fromMap(decoded);
+        final exists = studyPlans.any((p) => p.id == loaded.planId);
+        activeStudySession = exists ? loaded : null;
+      } else {
+        activeStudySession = null;
       }
     } catch (e) {
       debugPrint('Error loading active study session: $e');
@@ -1271,7 +1283,10 @@ class MockData extends ChangeNotifier {
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_activeStudySessionKey, jsonEncode(session.toMap()));
+      await prefs.setString(
+        _currentActiveStudySessionKey,
+        jsonEncode(session.toMap()),
+      );
     } catch (e) {
       debugPrint('Error saving active study session: $e');
     }
@@ -1282,7 +1297,7 @@ class MockData extends ChangeNotifier {
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_activeStudySessionKey);
+      await prefs.remove(_currentActiveStudySessionKey);
     } catch (e) {
       debugPrint('Error clearing active study session: $e');
     }
