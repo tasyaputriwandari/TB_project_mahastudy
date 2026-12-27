@@ -19,7 +19,6 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
   late final TextEditingController _codeController;
   late final TextEditingController _nameController;
   late final TextEditingController _roomController;
-  int _selectedSks = 3;
   String? _errorMessage;
 
   @override
@@ -30,7 +29,6 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
       _codeController = TextEditingController(text: c.code);
       _nameController = TextEditingController(text: c.name);
       _roomController = TextEditingController(text: c.room);
-      _selectedSks = c.sks;
     } else {
       _codeController = TextEditingController();
       _nameController = TextEditingController();
@@ -86,7 +84,7 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
       name: name,
       lecturer: '-',
       room: room,
-      sks: _selectedSks,
+      sks: widget.isEditing ? widget.courseToEdit!.sks : 3,
     );
 
     if (widget.isEditing) {
@@ -121,7 +119,7 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                '${course.name} (${course.sks} SKS)\n${course.room}',
+                '${course.name}\n${course.room}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
               ),
@@ -270,53 +268,17 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
                       ),
                       const SizedBox(height: 14),
 
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 2,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Ruang / Kelas *',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
-                                ),
-                                const SizedBox(height: 6),
-                                TextFormField(
-                                  controller: _roomController,
-                                  decoration: _buildInputDecoration(hintText: 'Cth: Lab AI 1'),
-                                  onChanged: (_) {
-                                    if (_errorMessage != null) setState(() => _errorMessage = null);
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            flex: 1,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'SKS',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
-                                ),
-                                const SizedBox(height: 6),
-                                DropdownButtonFormField<int>(
-                                  initialValue: _selectedSks,
-                                  decoration: _buildInputDecoration(),
-                                  items: [1, 2, 3, 4, 6]
-                                      .map((s) => DropdownMenuItem(value: s, child: Text('$s SKS', style: const TextStyle(fontSize: 13))))
-                                      .toList(),
-                                  onChanged: (val) {
-                                    if (val != null) setState(() => _selectedSks = val);
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                      const Text(
+                        'Ruang / Kelas *',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+                      ),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        controller: _roomController,
+                        decoration: _buildInputDecoration(hintText: 'Contoh: Lab AI 1'),
+                        onChanged: (_) {
+                          if (_errorMessage != null) setState(() => _errorMessage = null);
+                        },
                       ),
                       const SizedBox(height: 14),
 

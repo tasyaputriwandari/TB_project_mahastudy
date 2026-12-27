@@ -513,7 +513,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
               children: [
                 if (item.type == ScheduleType.ujian ||
                     item.type == ScheduleType.organisasi)
-                  OutlinedButton.icon(
+                  ElevatedButton.icon(
                     onPressed: () {
                       _mockData.deleteSchedule(item.id);
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -530,10 +530,11 @@ class _JadwalScreenState extends State<JadwalScreen> {
                     },
                     icon: const Icon(Icons.check_circle_outline_rounded, size: 14),
                     label: const Text('Selesai', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.success,
-                      side: const BorderSide(color: AppTheme.success),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.success,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
