@@ -39,10 +39,10 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
         (widget.showAccountCreatedToast ? 'Akun berhasil dibuat' : null);
     if (initialToast != null && initialToast.isNotEmpty) {
       _activeToastMessage = initialToast;
-      Future.delayed(const Duration(milliseconds: 1600), () {
+      Future.delayed(const Duration(milliseconds: 2800), () {
         if (mounted) setState(() => _isToastFadingOut = true);
       });
-      Future.delayed(const Duration(milliseconds: 2000), () {
+      Future.delayed(const Duration(milliseconds: 3300), () {
         if (mounted) {
           setState(() {
             _activeToastMessage = null;
