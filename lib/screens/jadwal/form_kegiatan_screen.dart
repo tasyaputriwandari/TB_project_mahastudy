@@ -56,8 +56,8 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
       }
     } else {
       _nameController = TextEditingController();
-      _organizerController = TextEditingController(text: 'BEM FTI');
-      _locationController = TextEditingController(text: 'Sekretariat BEM');
+      _organizerController = TextEditingController();
+      _locationController = TextEditingController();
       _notesController = TextEditingController();
       _locationDetail = 'Titik Peta: Gedung A - Kampus Utama';
     }
@@ -141,10 +141,10 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
         final startMinutes = _startTime.hour * 60 + _startTime.minute;
         final endMinutes = _endTime.hour * 60 + _endTime.minute;
         if (startMinutes < 6 * 60 ||
-            startMinutes > 18 * 60 ||
+            startMinutes > 22 * 60 ||
             endMinutes < 6 * 60 ||
-            endMinutes > 18 * 60) {
-          _errorMessage = 'Harap masukkan jam yang valid (06.00-18.00)';
+            endMinutes > 22 * 60) {
+          _errorMessage = 'Harap masukkan jam yang valid (06.00-22.00)';
         } else if (endMinutes <= startMinutes) {
           _errorMessage = 'Jam selesai kegiatan harus lebih besar dari jam mulai.';
         } else {
@@ -182,14 +182,30 @@ class _FormKegiatanScreenState extends State<FormKegiatanScreen> {
     final startMinutes = _startTime.hour * 60 + _startTime.minute;
     final endMinutes = _endTime.hour * 60 + _endTime.minute;
     if (startMinutes < 6 * 60 ||
-        startMinutes > 18 * 60 ||
+        startMinutes > 22 * 60 ||
         endMinutes < 6 * 60 ||
-        endMinutes > 18 * 60) {
-      setState(() => _errorMessage = 'Harap masukkan jam yang valid (06.00-18.00)');
+        endMinutes > 22 * 60) {
+      setState(() => _errorMessage = 'Harap masukkan jam yang valid (06.00-22.00)');
       return;
     }
     if (endMinutes <= startMinutes) {
       setState(() => _errorMessage = 'Jam selesai kegiatan harus lebih besar dari jam mulai.');
+      return;
+    }
+
+    final startDateTime = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+      _startTime.hour,
+      _startTime.minute,
+    );
+    if (!widget.isEditing &&
+        _selectedDate.year == now.year &&
+        _selectedDate.month == now.month &&
+        _selectedDate.day == now.day &&
+        startDateTime.isBefore(now)) {
+      setState(() => _errorMessage = 'Jam mulai kegiatan tidak boleh di waktu yang sudah lewat.');
       return;
     }
 

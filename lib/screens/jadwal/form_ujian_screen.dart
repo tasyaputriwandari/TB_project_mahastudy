@@ -27,7 +27,7 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
   late String _locationDetail;
   String? _errorMessage;
 
-  final List<String> _examTypes = ['UTS', 'UAS', 'Kuis', 'Responsi'];
+  final List<String> _examTypes = ['UTS', 'UAS'];
 
   @override
   void initState() {
@@ -57,8 +57,8 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
         }
       }
     } else {
-      _roomController = TextEditingController(text: 'Ruang B.201');
-      _notesController = TextEditingController(text: 'Wajib membawa kartu ujian dan kalkulator.');
+      _roomController = TextEditingController();
+      _notesController = TextEditingController();
       _locationDetail = 'Titik Peta: Gedung A - Kampus Utama';
     }
   }
@@ -181,6 +181,22 @@ class _FormUjianScreenState extends State<FormUjianScreen> {
     }
     if (endMinutes <= startMinutes) {
       setState(() => _errorMessage = 'Jam selesai ujian harus lebih besar dari jam mulai.');
+      return;
+    }
+
+    final startDateTime = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+      _startTime.hour,
+      _startTime.minute,
+    );
+    if (!widget.isEditing &&
+        _selectedDate.year == now.year &&
+        _selectedDate.month == now.month &&
+        _selectedDate.day == now.day &&
+        startDateTime.isBefore(now)) {
+      setState(() => _errorMessage = 'Jam mulai ujian tidak boleh di waktu yang sudah lewat.');
       return;
     }
 

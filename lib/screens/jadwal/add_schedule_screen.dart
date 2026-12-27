@@ -25,8 +25,8 @@ class AddScheduleScreen extends StatefulWidget {
 class _AddScheduleScreenState extends State<AddScheduleScreen> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _courseController = TextEditingController();
-  final TextEditingController _roomController = TextEditingController(text: 'Lab Komputer 2');
-  final TextEditingController _mapsLinkController = TextEditingController(text: 'https://maps.app.goo.gl/kampusA');
+  final TextEditingController _roomController = TextEditingController();
+  final TextEditingController _mapsLinkController = TextEditingController();
 
   String _selectedDay = 'Senin';
   ScheduleType _selectedType = ScheduleType.kuliah;
@@ -45,7 +45,6 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
     'Rabu',
     'Kamis',
     'Jumat',
-    'Sabtu',
   ];
 
   @override
@@ -64,7 +63,7 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
         if (savedPoint.isNotEmpty) {
           _selectedMapPoint = savedPoint;
         }
-        _mapsLinkController.text = 'https://maps.app.goo.gl/kampusA';
+        _mapsLinkController.text = '';
       } else {
         _isMapLocationSelected = false;
         _mapsLinkController.text = s.locationDetail;

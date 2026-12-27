@@ -21,7 +21,8 @@ class TaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final mockData = MockData();
     final isDone = task.status == TaskStatus.selesai;
-    final isRisk = mockData.isTaskAtRisk(task) && !isDone;
+    final isOverdue = !isDone && task.deadline.isBefore(DateTime.now());
+    final isRisk = (mockData.isTaskAtRisk(task) || isOverdue) && !isDone;
     final riskReason = isRisk ? mockData.getTaskRiskReason(task) : '';
 
     return Container(
@@ -53,13 +54,13 @@ class TaskCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.warning_amber_rounded, size: 16, color: AppTheme.danger),
-                        SizedBox(width: 4),
+                        const Icon(Icons.warning_amber_rounded, size: 16, color: AppTheme.danger),
+                        const SizedBox(width: 4),
                         Text(
-                          'Berisiko Telat',
-                          style: TextStyle(
+                          isOverdue ? 'Deadline Terlewat' : 'Berisiko Telat',
+                          style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                             color: AppTheme.danger,
@@ -73,9 +74,9 @@ class TaskCard extends StatelessWidget {
                         color: AppTheme.dangerLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Text(
-                        'Berisiko telat',
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.danger),
+                      child: Text(
+                        isOverdue ? 'Sudah lewat' : 'Berisiko telat',
+                        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.danger),
                       ),
                     ),
                   ],

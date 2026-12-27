@@ -11,7 +11,9 @@ import 'form_ujian_screen.dart';
 import 'form_kegiatan_screen.dart';
 
 class JadwalScreen extends StatefulWidget {
-  const JadwalScreen({super.key});
+  final ValueNotifier<ScheduleType>? selectedTypeNotifier;
+
+  const JadwalScreen({super.key, this.selectedTypeNotifier});
 
   @override
   State<JadwalScreen> createState() => _JadwalScreenState();
@@ -22,18 +24,31 @@ class _JadwalScreenState extends State<JadwalScreen> {
   ScheduleType _selectedType = ScheduleType.kuliah;
   String _selectedDay = 'Selasa';
 
-  final List<String> _days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  final List<String> _days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
 
   @override
   void initState() {
     super.initState();
     _mockData.addListener(_onDataChanged);
+    if (widget.selectedTypeNotifier != null) {
+      _selectedType = widget.selectedTypeNotifier!.value;
+      widget.selectedTypeNotifier!.addListener(_onExternalTypeChanged);
+    }
   }
 
   @override
   void dispose() {
     _mockData.removeListener(_onDataChanged);
+    widget.selectedTypeNotifier?.removeListener(_onExternalTypeChanged);
     super.dispose();
+  }
+
+  void _onExternalTypeChanged() {
+    if (mounted && widget.selectedTypeNotifier != null) {
+      setState(() {
+        _selectedType = widget.selectedTypeNotifier!.value;
+      });
+    }
   }
 
   void _onDataChanged() {
@@ -144,20 +159,40 @@ class _JadwalScreenState extends State<JadwalScreen> {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  const Text(
-                    'Jadwal Akademik',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: child,
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  const Text(
-                    'Pantau kuliah, ujian, dan kegiatan kampusmu.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.textSecondary,
+                    child: Align(
+                      key: ValueKey<bool>(_selectedType == ScheduleType.organisasi),
+                      alignment: Alignment.centerLeft,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _selectedType == ScheduleType.organisasi
+                                ? 'Jadwal Non-Akademik'
+                                : 'Jadwal Akademik',
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _selectedType == ScheduleType.organisasi
+                                ? 'Pantau agenda organisasi dan kegiatan kampusmu.'
+                                : 'Pantau jadwal kuliah dan ujian akademikmu.',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -187,7 +222,9 @@ class _JadwalScreenState extends State<JadwalScreen> {
                             child: InkWell(
                               onTap: () => setState(() => _selectedDay = day),
                               borderRadius: BorderRadius.circular(10),
-                              child: Container(
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                curve: Curves.easeOutCubic,
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                                 decoration: BoxDecoration(
                                   color: isSelected ? AppTheme.primary : Colors.white,
@@ -309,7 +346,9 @@ class _JadwalScreenState extends State<JadwalScreen> {
     return InkWell(
       onTap: () => setState(() => _selectedType = type),
       borderRadius: BorderRadius.circular(20),
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? AppTheme.primary : Colors.white,
@@ -467,9 +506,39 @@ class _JadwalScreenState extends State<JadwalScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
               children: [
+                if (item.type == ScheduleType.ujian ||
+                    item.type == ScheduleType.organisasi)
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      _mockData.deleteSchedule(item.id);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            item.type == ScheduleType.ujian
+                                ? '${item.title} ditandai selesai.'
+                                : 'Kegiatan ${item.title} ditandai selesai.',
+                          ),
+                          backgroundColor: AppTheme.success,
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.check_circle_outline_rounded, size: 14),
+                    label: const Text('Selesai', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppTheme.success,
+                      side: const BorderSide(color: AppTheme.success),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
 
                 OutlinedButton.icon(
                   onPressed: () => _editSchedule(item),
@@ -484,7 +553,6 @@ class _JadwalScreenState extends State<JadwalScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
 
                 OutlinedButton.icon(
                   onPressed: () {

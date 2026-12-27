@@ -143,7 +143,7 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Kelola mata kuliah, dosen pengampu, dan SKS semester ini.',
+                    'Kelola daftar mata kuliah, ruangan, dan SKS semester ini.',
                     style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                   ),
                   const SizedBox(height: 12),
@@ -152,7 +152,7 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
                     controller: _searchController,
                     onChanged: (val) => setState(() => _searchQuery = val.trim()),
                     decoration: InputDecoration(
-                      hintText: 'Cari mata kuliah atau dosen...',
+                      hintText: 'Cari mata kuliah atau ruangan...',
                       prefixIcon: const Icon(Icons.search, size: 20, color: AppTheme.textSecondary),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       filled: true,
@@ -288,21 +288,7 @@ class _DaftarMataKuliahScreenState extends State<DaftarMataKuliahScreen> {
                                             color: AppTheme.textPrimary,
                                           ),
                                         ),
-                                        const SizedBox(height: 2),
-                                        Row(
-                                          children: [
-                                            const Icon(Icons.person_outline, size: 13, color: AppTheme.textSecondary),
-                                            const SizedBox(width: 4),
-                                            Expanded(
-                                              child: Text(
-                                                course.lecturer,
-                                                style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 2),
+                                        const SizedBox(height: 4),
                                         Row(
                                           children: [
                                             const Icon(Icons.room_outlined, size: 13, color: AppTheme.textSecondary),

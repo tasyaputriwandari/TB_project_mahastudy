@@ -7,7 +7,7 @@ import 'package:mahastudy/screens/auth/register_screen.dart';
 void main() {
   setUp(() {
     final mock = MockData();
-    mock.registeredUsers; // Access mock instance
+    mock.registeredUsers;
   });
 
   testWidgets('displays error and directs to create account when user is not registered',
@@ -18,10 +18,12 @@ void main() {
       ),
     );
 
-    final emailField = find.widgetWithText(TextField, 'nadia@mahasiswa.ac.id');
+    final emailField = find.byType(TextField).at(0);
+    final passwordField = find.byType(TextField).at(1);
     expect(emailField, findsOneWidget);
 
     await tester.enterText(emailField, 'Budi Santoso');
+    await tester.enterText(passwordField, 'password123');
     await tester.pumpAndSettle();
 
     final loginButton = find.widgetWithText(ElevatedButton, 'Login');

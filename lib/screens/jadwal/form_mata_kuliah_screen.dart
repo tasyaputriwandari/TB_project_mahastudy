@@ -18,7 +18,6 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _codeController;
   late final TextEditingController _nameController;
-  late final TextEditingController _lecturerController;
   late final TextEditingController _roomController;
   int _selectedSks = 3;
   String? _errorMessage;
@@ -30,13 +29,11 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
       final c = widget.courseToEdit!;
       _codeController = TextEditingController(text: c.code);
       _nameController = TextEditingController(text: c.name);
-      _lecturerController = TextEditingController(text: c.lecturer);
       _roomController = TextEditingController(text: c.room);
       _selectedSks = c.sks;
     } else {
       _codeController = TextEditingController();
       _nameController = TextEditingController();
-      _lecturerController = TextEditingController();
       _roomController = TextEditingController();
     }
   }
@@ -45,7 +42,6 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
   void dispose() {
     _codeController.dispose();
     _nameController.dispose();
-    _lecturerController.dispose();
     _roomController.dispose();
     super.dispose();
   }
@@ -54,17 +50,11 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
     setState(() => _errorMessage = null);
 
     final name = _nameController.text.trim();
-    final lecturer = _lecturerController.text.trim();
     final room = _roomController.text.trim();
     String code = _codeController.text.trim();
 
     if (name.isEmpty) {
       setState(() => _errorMessage = 'Nama mata kuliah wajib diisi.');
-      return;
-    }
-
-    if (lecturer.isEmpty) {
-      setState(() => _errorMessage = 'Dosen pengampu wajib diisi.');
       return;
     }
 
@@ -94,7 +84,7 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
       id: widget.isEditing ? widget.courseToEdit!.id : 'c_${DateTime.now().millisecondsSinceEpoch}',
       code: code,
       name: name,
-      lecturer: lecturer,
+      lecturer: '-',
       room: room,
       sks: _selectedSks,
     );
@@ -131,7 +121,7 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                '${course.name} (${course.sks} SKS)\n${course.lecturer}',
+                '${course.name} (${course.sks} SKS)\n${course.room}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
               ),
@@ -274,20 +264,6 @@ class _FormMataKuliahScreenState extends State<FormMataKuliahScreen> {
                       TextFormField(
                         controller: _nameController,
                         decoration: _buildInputDecoration(hintText: 'Contoh: Kecerdasan Buatan'),
-                        onChanged: (_) {
-                          if (_errorMessage != null) setState(() => _errorMessage = null);
-                        },
-                      ),
-                      const SizedBox(height: 14),
-
-                      const Text(
-                        'Dosen Pengampu *',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _lecturerController,
-                        decoration: _buildInputDecoration(hintText: 'Contoh: Prof. Budi Hartono, M.T'),
                         onChanged: (_) {
                           if (_errorMessage != null) setState(() => _errorMessage = null);
                         },

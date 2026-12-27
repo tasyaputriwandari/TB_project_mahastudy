@@ -20,8 +20,10 @@ void main() {
   testWidgets('BB-01: Login dengan akun tidak terdaftar ditolak', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
 
-    final emailField = find.widgetWithText(TextField, 'nadia@mahasiswa.ac.id');
+    final emailField = find.byType(TextField).at(0);
+    final passwordField = find.byType(TextField).at(1);
     await tester.enterText(emailField, 'tidak_terdaftar@kampus.ac.id');
+    await tester.enterText(passwordField, 'password123');
     await tester.pumpAndSettle();
 
     await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));

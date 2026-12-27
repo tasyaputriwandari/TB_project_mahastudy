@@ -15,10 +15,12 @@ import '../notifikasi/notifikasi_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final Function(int) onNavigateTab;
+  final Function(ScheduleType)? onNavigateScheduleType;
 
   const HomeScreen({
     super.key,
     required this.onNavigateTab,
+    this.onNavigateScheduleType,
   });
 
   @override
@@ -246,6 +248,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: _buildHeroStat(
                             '${_mockData.schedules.where((s) => s.type == ScheduleType.kuliah).length}',
                             'Kelas',
+                            onTap: () {
+                              if (widget.onNavigateScheduleType != null) {
+                                widget.onNavigateScheduleType!(ScheduleType.kuliah);
+                              } else {
+                                widget.onNavigateTab(1);
+                              }
+                            },
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -253,6 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: _buildHeroStat(
                             '${_mockData.tasks.where((t) => t.status != TaskStatus.selesai).length}',
                             'Tugas',
+                            onTap: () => widget.onNavigateTab(2),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -260,6 +270,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: _buildHeroStat(
                             '${_mockData.schedules.where((s) => s.type == ScheduleType.organisasi).length}',
                             'Kegiatan',
+                            onTap: () {
+                              if (widget.onNavigateScheduleType != null) {
+                                widget.onNavigateScheduleType!(ScheduleType.organisasi);
+                              } else {
+                                widget.onNavigateTab(1);
+                              }
+                            },
                           ),
                         ),
                       ],
@@ -690,6 +707,7 @@ class _HomeScreenState extends State<HomeScreen> {
             statusText: atRiskTasks[i].status == TaskStatus.proses
                 ? 'Sedang dikerjakan'
                 : 'Belum selesai',
+            isOverdue: atRiskTasks[i].deadline.isBefore(DateTime.now()),
             onTap: () {
               Navigator.push(
                 context,
@@ -712,34 +730,54 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildHeroStat(String count, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.16),
+  Widget _buildHeroStat(String count, String label, {VoidCallback? onTap}) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
-      ),
-      child: Column(
-        children: [
-          Text(
-            count,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
+        splashColor: Colors.white.withValues(alpha: 0.25),
+        highlightColor: Colors.white.withValues(alpha: 0.14),
+        child: Ink(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.16),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
           ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.white.withValues(alpha: 0.92),
-              fontWeight: FontWeight.w500,
-            ),
+          child: Column(
+            children: [
+              Text(
+                count,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.white.withValues(alpha: 0.92),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 13,
+                    color: Colors.white.withValues(alpha: 0.8),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

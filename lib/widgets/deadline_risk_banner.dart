@@ -7,6 +7,7 @@ class DeadlineRiskBanner extends StatelessWidget {
   final String statusText;
   final VoidCallback onTap;
   final VoidCallback? onScheduleStudy;
+  final bool isOverdue;
 
   const DeadlineRiskBanner({
     super.key,
@@ -15,6 +16,7 @@ class DeadlineRiskBanner extends StatelessWidget {
     required this.statusText,
     required this.onTap,
     this.onScheduleStudy,
+    this.isOverdue = false,
   });
 
   @override
@@ -35,13 +37,13 @@ class DeadlineRiskBanner extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.warning_amber_rounded, size: 15, color: Color(0xFF991B1B)),
-                  SizedBox(width: 5),
+                  const Icon(Icons.warning_amber_rounded, size: 15, color: Color(0xFF991B1B)),
+                  const SizedBox(width: 5),
                   Text(
-                    'Deadline terdekat',
-                    style: TextStyle(
+                    isOverdue ? 'Deadline terlewat' : 'Deadline terdekat',
+                    style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF991B1B),
@@ -55,9 +57,9 @@ class DeadlineRiskBanner extends StatelessWidget {
                   color: AppTheme.danger,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Text(
-                  'Berisiko telat',
-                  style: TextStyle(
+                child: Text(
+                  isOverdue ? 'Sudah lewat' : 'Berisiko telat',
+                  style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,

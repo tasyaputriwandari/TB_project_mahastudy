@@ -67,26 +67,10 @@ class _ModalPetaLokasiState extends State<ModalPetaLokasi> {
                   ),
                   const SizedBox(height: 2),
                   const Text(
-                    'Lihat lokasi, denah, dan panduan ruangan sebelum kuliah.',
+                    'Lihat lokasi dan buka navigasi ruangan langsung di Google Maps.',
                     style: TextStyle(
                       fontSize: 13,
                       color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        _buildStateChip('Ada Lokasi', MapLocationState.adaLokasi, Icons.check_circle_outline),
-                        const SizedBox(width: 8),
-                        _buildStateChip('Belum Ada', MapLocationState.belumAda, Icons.help_outline),
-                        const SizedBox(width: 8),
-                        _buildStateChip('Izin Ditolak', MapLocationState.izinDitolak, Icons.location_disabled_outlined),
-                        const SizedBox(width: 8),
-                        _buildStateChip('Mode Offline', MapLocationState.offline, Icons.cloud_off_outlined),
-                      ],
                     ),
                   ),
                 ],
@@ -175,37 +159,6 @@ class _ModalPetaLokasiState extends State<ModalPetaLokasi> {
             ] else
               const Spacer(),
             const SizedBox(height: 20),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStateChip(String label, MapLocationState state, IconData icon) {
-    final isSelected = _currentState == state;
-    return InkWell(
-      onTap: () => setState(() => _currentState = state),
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primary : const Color(0xFFF1F5F9),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: isSelected ? AppTheme.primary : AppTheme.cardBorder),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: isSelected ? Colors.white : AppTheme.textSecondary),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? Colors.white : AppTheme.textSecondary,
-              ),
-            ),
           ],
         ),
       ),

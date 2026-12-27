@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/schedule_item.dart';
 import '../theme/app_theme.dart';
 import 'home/home_screen.dart';
 import 'jadwal/jadwal_screen.dart';
@@ -23,6 +24,8 @@ class MainNavigationScreen extends StatefulWidget {
 class MainNavigationScreenState extends State<MainNavigationScreen> {
   late int _currentIndex;
   bool _showToast = false;
+  final ValueNotifier<ScheduleType> _jadwalTypeNotifier =
+      ValueNotifier<ScheduleType>(ScheduleType.kuliah);
 
   @override
   void initState() {
@@ -36,15 +39,29 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
     }
   }
 
+  @override
+  void dispose() {
+    _jadwalTypeNotifier.dispose();
+    super.dispose();
+  }
+
   void switchTab(int index) {
     setState(() => _currentIndex = index);
+  }
+
+  void navigateToScheduleType(ScheduleType type) {
+    _jadwalTypeNotifier.value = type;
+    setState(() => _currentIndex = 1);
   }
 
   @override
   Widget build(BuildContext context) {
     final List<Widget> screens = [
-      HomeScreen(onNavigateTab: switchTab),
-      const JadwalScreen(),
+      HomeScreen(
+        onNavigateTab: switchTab,
+        onNavigateScheduleType: navigateToScheduleType,
+      ),
+      JadwalScreen(selectedTypeNotifier: _jadwalTypeNotifier),
       TugasScreen(onNavigateToStudy: () => switchTab(3)),
       const BelajarScreen(),
       const ProfilScreen(),
@@ -158,16 +175,26 @@ class MainNavigationScreenState extends State<MainNavigationScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
 
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              padding: EdgeInsets.symmetric(
+                horizontal: isSelected ? 18 : 14,
+                vertical: 4,
+              ),
               decoration: BoxDecoration(
                 color: isSelected ? AppTheme.primary : Colors.transparent,
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: Icon(
-                isSelected ? activeIcon : outlineIcon,
-                size: 22,
-                color: isSelected ? Colors.white : AppTheme.textSecondary,
+              child: AnimatedScale(
+                scale: isSelected ? 1.08 : 1.0,
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutBack,
+                child: Icon(
+                  isSelected ? activeIcon : outlineIcon,
+                  size: 22,
+                  color: isSelected ? Colors.white : AppTheme.textSecondary,
+                ),
               ),
             ),
             const SizedBox(height: 2),

@@ -107,7 +107,7 @@ void main() {
     expect(find.text('Simpan Jadwal Ujian'), findsOneWidget);
   });
 
-  testWidgets('ModalPetaLokasi switches between 4 location states smoothly', (WidgetTester tester) async {
+  testWidgets('ModalPetaLokasi displays room info and Google Maps action', (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: ModalPetaLokasi(
@@ -119,20 +119,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Ada Lokasi'), findsOneWidget);
+    expect(find.text('Lokasi Ruang Kelas'), findsOneWidget);
     expect(find.text('Buka di Google Maps'), findsOneWidget);
-
-    await tester.tap(find.text('Belum Ada'));
-    await tester.pumpAndSettle();
-    expect(find.text('Titik Lokasi Belum Ada'), findsOneWidget);
-
-    await tester.tap(find.text('Izin Ditolak'));
-    await tester.pumpAndSettle();
-    expect(find.text('Izin Lokasi Ditolak'), findsOneWidget);
-
-    await tester.tap(find.text('Mode Offline'));
-    await tester.pumpAndSettle();
-    expect(find.text('Mode Offline • Menampilkan denah tersimpan'), findsOneWidget);
+    expect(find.text('Belum Ada'), findsNothing);
+    expect(find.text('Izin Ditolak'), findsNothing);
+    expect(find.text('Mode Offline'), findsNothing);
   });
 
   testWidgets('NotifikasiScreen displays category items and marks as read', (WidgetTester tester) async {

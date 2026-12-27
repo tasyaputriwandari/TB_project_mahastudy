@@ -15,10 +15,10 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final TextEditingController _nameController = TextEditingController(text: 'Nadia');
-  final TextEditingController _emailController = TextEditingController(text: 'nadia@mahasiswa.ac.id');
-  final TextEditingController _passwordController = TextEditingController(text: 'password123');
-  final TextEditingController _confirmPasswordController = TextEditingController(text: 'password123');
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _confirmPasswordController = TextEditingController();
 
   String? _selectedMajor = 'Informatika';
 
